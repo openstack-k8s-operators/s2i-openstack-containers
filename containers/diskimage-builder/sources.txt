@@ -1,0 +1,3 @@
+master upper-constraints https://opendev.org/openstack/requirements.git master 9402f086b5810e051d480380f19eb05764b59323 -
+master diskimage-builder https://opendev.org/openstack/diskimage-builder.git master 3d40efbf0e03369c8681a0d3ae660982ad651f9c 3.44.1.dev9
+master edpm-image-builder https://github.com/openstack-k8s-operators/edpm-image-builder.git main fd4cc7ad440697a8ec13b025fa6274c59ee58337 0.2.1.dev97
