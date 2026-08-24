@@ -1,0 +1,38 @@
+# Package dependencies for running diskimage-builder
+binutils
+bzip2
+e2fsprogs
+util-linux
+sudo
+curl
+git
+podman
+tar
+procps-ng
+dnf
+yum
+yum-utils
+
+# Collects the ironic-python-agent os_source RPMs into the local repository
+# that the in-VM diskimage-builder build installs from.
+createrepo_c
+dnf-plugins-core
+
+# diskimage-builder dependencies not required as the following steps are avoided:
+# - image extraction
+# - partitioning
+# - image creation
+# - package installation
+
+guestfs-tools
+
+# Boots the diskimage-builder appliance VM that runs the IPA image build.
+# TCG is used because container builds have no /dev/kvm.
+qemu-kvm
+
+# dosfstools
+# kpartx
+# squashfs-tools
+# qemu-img
+# libguestfs
+# gnupg
