@@ -60,6 +60,8 @@ openstack_version:
       - netUtilsImage
     designate/unbound:
       - designateUnboundImage
+    diskimage-builder/ironic-python-agent:
+      - ironicPythonAgentImage
     glance/glance-api:
       - glanceAPIImage
     heat/heat-api:
