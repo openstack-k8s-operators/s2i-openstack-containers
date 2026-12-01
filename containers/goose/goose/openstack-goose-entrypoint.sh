@@ -9,6 +9,12 @@ set -eu
 GOOSE_BINARY="${OPENSTACK_GOOSE_BINARY:-/usr/local/bin/goose}"
 CONFIG_ROOT="${OPENSTACK_GOOSE_CONFIG_ROOT:-/etc/openstack-goose}"
 
+# These are image-specific deployment settings, supplied through spec.env.
+# Keep permissions separate from config.yaml: Goose does not layer them through
+# GOOSE_ADDITIONAL_CONFIG_FILES.
+DEVELOPER_ENABLED="${OPENSTACK_GOOSE_DEVELOPER_ENABLED-true}"
+SHELL_PERMISSION="${OPENSTACK_GOOSE_SHELL_PERMISSION-ask_before}"
+
 # Goose loads config.yaml from this directory after every other configuration
 # layer. A persisted file would therefore override the OpenStackAssistant CR
 # and ConfigMap overlay. Archive it at startup rather than allowing a previous
@@ -36,9 +42,11 @@ fatal() {
   exit 1
 }
 
-archive_user_config() {
-  user_config="${USER_CONFIG_DIR}/config.yaml"
-  [ -f "${user_config}" ] || return 0
+archive_config_file() {
+  user_config="$1"
+  [ -e "${user_config}" ] || [ -L "${user_config}" ] || return 0
+  [ ! -L "${user_config}" ] && [ -f "${user_config}" ] \
+    || fatal "expected a regular configuration file at ${user_config}"
 
   # Do not overwrite an earlier backup: a user can create a new config during
   # each pod lifetime, and every version should remain recoverable on the PVC.
@@ -52,6 +60,28 @@ archive_user_config() {
   mv "${user_config}" "${backup_config}"
   chmod 0600 "${backup_config}"
   printf 'openstack-goose-entrypoint: archived user config at %s\n' "${backup_config}" >&2
+}
+
+configure_tool_permissions() {
+  permission_file="${USER_CONFIG_DIR}/permission.yaml"
+  permission_tmp="$(mktemp "${permission_file}.tmp.XXXXXX")"
+  # JSON is valid YAML, and avoids adding a YAML renderer to the runtime image.
+  # Reconcile the entire native permissions file so persisted user decisions or
+  # smart-approval caches cannot silently relax the next pod's deployment state.
+  # The platform Developer extension publishes "shell". Also cover the
+  # qualified name used by versions that namespace Developer tools.
+  jq -n --arg permission "${SHELL_PERMISSION}" '
+    {user: {always_allow: [], ask_before: [], never_allow: []}}
+    | .user[$permission] = ["shell", "developer__shell"]
+  ' > "${permission_tmp}"
+  chmod 0600 "${permission_tmp}"
+  if [ ! -L "${permission_file}" ] && [ -f "${permission_file}" ] \
+      && [ "$(cat "${permission_tmp}")" = "$(cat "${permission_file}")" ]; then
+    rm -f "${permission_tmp}"
+  else
+    archive_config_file "${permission_file}"
+    mv -f "${permission_tmp}" "${permission_file}"
+  fi
 }
 
 replace_json() {
@@ -244,6 +274,14 @@ configure_assistant() {
   fi
   [ -n "${lightspeed_url}" ] || fatal "LIGHTSPEED_URL is required when LIGHTSPEED_MODEL is set"
   [ -n "${lightspeed_model}" ] || fatal "LIGHTSPEED_MODEL is required when LIGHTSPEED_URL is set"
+  case "${DEVELOPER_ENABLED}" in
+    true|false) ;;
+    *) fatal "OPENSTACK_GOOSE_DEVELOPER_ENABLED must be true or false" ;;
+  esac
+  case "${SHELL_PERMISSION}" in
+    ask_before|never_allow) ;;
+    *) fatal "OPENSTACK_GOOSE_SHELL_PERMISSION must be ask_before or never_allow" ;;
+  esac
   command -v jq >/dev/null 2>&1 || fatal "jq is required to render Goose configuration"
   [ -r "${TOKEN_FILE}" ] || fatal "service-account token is not readable at ${TOKEN_FILE}"
   if [ -n "${SSL_CERT_FILE:-}" ] && [ ! -r "${SSL_CERT_FILE}" ]; then
@@ -298,6 +336,7 @@ configure_assistant() {
 
   config_tmp="$(mktemp "${MANAGED_CONFIG}.tmp.XXXXXX")"
   if jq -n \
+    --argjson developer_enabled "${DEVELOPER_ENABLED}" \
     --arg model "${lightspeed_model}" '
       def has_control:
         explode | any(. < 32 or (. >= 127 and . <= 159));
@@ -328,10 +367,11 @@ configure_assistant() {
           {
             GOOSE_PROVIDER: "lightspeed",
             GOOSE_MODEL: $model,
+            GOOSE_MODE: "approve",
             GOOSE_TELEMETRY_ENABLED: false,
             GOOSE_DISABLE_KEYRING: true,
             extensions: ({
-              developer: {enabled: true, type: "builtin"},
+              developer: {enabled: $developer_enabled, type: "builtin"},
               computercontroller: {enabled: false, type: "builtin"},
               summarize: {enabled: true, type: "builtin"},
               summon: {enabled: false, type: "builtin"},
@@ -362,13 +402,14 @@ configure_assistant() {
     fatal "failed to render Goose configuration"
   fi
 
+  configure_tool_permissions
   configure_additional_models
   install_recipes
   install_skills
   install_hints
 }
 
-archive_user_config
+archive_config_file "${USER_CONFIG_DIR}/config.yaml"
 configure_assistant
 
 case "${1:-}" in
