@@ -1,4 +1,5 @@
 ---
+# DNM
 - project:
     name: openstack-k8s-operators/s2i-openstack-containers
     templates:
@@ -18,6 +19,7 @@
       - test-operator-s2i-component-jobs
       - watcher-operator-s2i-component-jobs
     github-check:
+      debug: true
       jobs:
         - s2i-openstack-containers-molecule:
             irrelevant-files: &irrelevant-for-zuul
@@ -32,8 +34,30 @@
             irrelevant-files: *irrelevant-for-zuul
             dependencies:
               - s2i-openstack-container-content-provider
-        - s2i-openstack-deploy-validation:
-            irrelevant-files: *irrelevant-for-zuul
-            dependencies:
+        # The operator templates match main only; select these job variants here.
+        - cinder-s2i-test-ceph:
+            required-projects:
+              - name: openstack-k8s-operators/cinder-operator
+                override-checkout: main
+            files:
+              - ^containers/base/
+              - ^containers/cinder/
+            dependencies: &s2i-component-deps
               - s2i-openstack-container-content-provider
               - s2i-openstack-container-consumer-smoke
+            vars: &s2i-component-vars
+              content_provider_registry_ip: "{{ s2i_content_provider_registry_ip }}"
+        - glance-s2i-test-ceph:
+            required-projects:
+              - name: openstack-k8s-operators/glance-operator
+                override-checkout: main
+            files:
+              - ^containers/base/
+              - ^containers/glance/
+            dependencies: *s2i-component-deps
+            vars: *s2i-component-vars
+        #- s2i-openstack-deploy-validation:
+        #    irrelevant-files: *irrelevant-for-zuul
+        #    dependencies:
+        #      - s2i-openstack-container-content-provider
+        #      - s2i-openstack-container-consumer-smoke
