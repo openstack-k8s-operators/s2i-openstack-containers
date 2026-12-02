@@ -352,7 +352,7 @@ jsonpath-ng===1.8.0
 XStatic-tv4===1.2.7.1
 XStatic-JSEncrypt===2.3.1.2
 python-cinderclient===9.10.0
-keystonemiddleware===13.0.1
+keystonemiddleware===13.0.2
 django-formtools===2.7
 XStatic-Spin===1.2.5.3
 rich===15.0.0
@@ -383,7 +383,7 @@ testrepository===0.0.22
 sympy===1.14.0
 Logbook===1.10.1
 PyNaCl===1.6.2
-osc-lib===4.7.0
+osc-lib===4.7.1
 more-itertools===11.1.0
 seqdiag===3.0.0
 numpy===2.4.6
