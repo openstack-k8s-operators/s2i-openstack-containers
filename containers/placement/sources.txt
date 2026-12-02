@@ -1,3 +1,3 @@
 # stream  name               repo                                              branch  pinned-hash  version
-master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 dfd17433f51c9080e8441719b2f28752a660910b -
-master placement https://opendev.org/openstack/placement.git stable/2026.2 f4a89d3803cb23df22b8714569889ab39c918c34 16.0.1.dev2
+master upper-constraints https://opendev.org/openstack/requirements.git master 9df5a54ec1a9c0dce52031fdf4490b33c6ddd4ab -
+master placement https://opendev.org/openstack/placement.git master 180e7e4e2a198d24e290d90fba10f8be5dfa703c 16.1.0.dev17
