@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master 9df5a54ec1a9c0dce52031fdf4490b33c6ddd4ab -
+master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
 master cyborg https://opendev.org/openstack/cyborg.git master 7ecd705acde60f58f83d90452d3392c923480426 17.1.0.dev52

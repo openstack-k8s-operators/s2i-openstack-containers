@@ -1,6 +1,6 @@
 # <stream> <name> <repo-url> <branch-to-follow> <pinned-hash>  version
-master upper-constraints https://opendev.org/openstack/requirements.git master 9df5a54ec1a9c0dce52031fdf4490b33c6ddd4ab -
-master horizon https://opendev.org/openstack/horizon.git master 6df1116dbba131009967bc5ce5324745143bc442 27.1.0.dev107
+master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
+master horizon https://opendev.org/openstack/horizon.git master 6dc9c5a17d39b74384ff7ae5cf05c9ff370b033d 27.1.0.dev110
 master heat-dashboard https://opendev.org/openstack/heat-dashboard.git master 69da7392d3d8fbcb27fe53a855077602dd8fc5d2 16.1.0.dev18
 master ironic-ui https://opendev.org/openstack/ironic-ui.git master 8ccc929f43ace7d472760bdb263775b118a3c626 6.10.0.dev5
 master manila-ui https://opendev.org/openstack/manila-ui.git master 8e33c5f153d64efef1104823d8daa5ee135eb90d 16.1.0.dev4

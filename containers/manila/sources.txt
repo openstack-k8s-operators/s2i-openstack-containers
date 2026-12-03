@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master 9df5a54ec1a9c0dce52031fdf4490b33c6ddd4ab -
-master manila https://opendev.org/openstack/manila.git master 2f15b081ef1624a72e484df6f6308f3089bd4566 23.1.0.dev99
+master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
+master manila https://opendev.org/openstack/manila.git master 00ffff7b5a32b425aa30b7c1b9d97c2277a750fa 23.1.0.dev101

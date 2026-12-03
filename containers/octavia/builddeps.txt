@@ -13,8 +13,7 @@ libxml2-devel
 libxslt-devel
 # Required to build psycopg2 from source
 libpq-devel
-# Pinned to 43.x to match upper-constraints (cryptography==43.0.3); see bindeps.txt
-python3-cryptography-43.0.0-4.el10
+python3-cryptography
 # To build bcrypt from source
 rust
 # To build rpds-py from source (transitive dependency of jsonschema via

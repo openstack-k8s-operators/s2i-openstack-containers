@@ -87,7 +87,6 @@ packages:
   - pykickstart
   - python3
   - python3-cryptography
-  - python3-cryptography-43.0.0-4.el10
   - python3-devel
   - python3-mod_wsgi
   - python3-numpy
