@@ -1,3 +1,2 @@
-# FIXME(ykarel): Pin neutron until issue with wsgi deploy fixes
-master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 bbeadfcdd6cd8ac9abf888661d3fc65fa45c7480 -
-master neutron https://opendev.org/openstack/neutron.git 6b1cb2bf799750a619e2b3867c09d5c0b60cfd20 6b1cb2bf799750a619e2b3867c09d5c0b60cfd20 29.0.1.dev60
+master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 e1cb952a0da32ac781a7c2aff722e1efa35d4d94 -
+master neutron https://opendev.org/openstack/neutron.git stable/2026.2 dc501ca51f88a977d12e373984647077d0bde5ed 29.0.1.dev73
