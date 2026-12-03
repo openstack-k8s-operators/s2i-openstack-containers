@@ -5,7 +5,7 @@ gcc-c++
 python3-devel
 libffi-devel
 openssl-devel
-python3-cryptography-43.0.0-4.el10
+python3-cryptography
 # To build bcrypt from source
 rust
 # To build rpds-py from source

@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master 9df5a54ec1a9c0dce52031fdf4490b33c6ddd4ab -
-master cinder https://opendev.org/openstack/cinder.git master f87e65e85bc7cfb1feb8777576b329734cc25a58 29.1.0.dev97
+master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
+master cinder https://opendev.org/openstack/cinder.git master e44a02bac805e89eacaf0cf0c0837396c1d94f75 29.1.0.dev99

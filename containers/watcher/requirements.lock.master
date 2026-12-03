@@ -87,7 +87,7 @@ python-ironicclient==6.4.0
 python-keystoneclient==6.0.0
 python-manilaclient==6.4.0
 python-memcached==1.62
-python-observabilityclient==1.4.0
+python-observabilityclient==1.5.0
 python-openstackclient==10.7.0
 pytz-deprecation-shim==0.1.0.post0
 pyyaml==6.0.4

@@ -1,4 +1,4 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master 9df5a54ec1a9c0dce52031fdf4490b33c6ddd4ab -
+master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
 master tempest https://opendev.org/openstack/tempest.git master 1bf0f91617830906f1cf3f48f577d47faefea7d2 48.0.1.dev7
 master python-tempestconf https://opendev.org/openstack/python-tempestconf.git master 98c87510130694a7b39c768ce1a86501e8d8355a 3.5.5.dev1
 master barbican-tempest-plugin https://opendev.org/openstack/barbican-tempest-plugin.git master 19fbed83c1b29113d8beca14407e400f6ffadbd9 4.7.1.dev3
