@@ -9,7 +9,6 @@ libffi-devel
 libxml2-devel
 libxslt-devel
 openssl-devel
-python3-cryptography
 # To build bcrypt from source
 rust
 # To build rpds-py from source

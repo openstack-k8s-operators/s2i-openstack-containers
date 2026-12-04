@@ -4,7 +4,6 @@ firefox
 xorg-x11-server-Xvfb
 git-core
 tar
-python3-cryptography
 # Pillow runtime libraries (transitive dep of horizon)
 libjpeg-turbo
 freetype

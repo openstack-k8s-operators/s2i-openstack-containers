@@ -1,8 +1,6 @@
 python3
 python3-pip
-# cryptography from RPM for certifications and CVE handling
-python3-cryptography
-# Runtime library for C extensions (cffi/cryptography)
+# Runtime library for C extensions (cffi)
 libffi
 libxml2
 libxslt

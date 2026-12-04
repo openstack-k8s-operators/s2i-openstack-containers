@@ -16,7 +16,6 @@ automake
 libtool
 # Required to build xattr
 libattr-devel
-python3-cryptography
 # Required to build lxml
 libxml2-devel
 libxslt-devel

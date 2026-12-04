@@ -7,7 +7,6 @@ libffi-devel
 libxml2-devel
 libxslt-devel
 openssl-devel
-python3-cryptography
 # To build bcrypt / rpds-py from source
 rust
 cargo
