@@ -1,7 +1,6 @@
 # Runtime system dependencies for neutron-sriov-agent
 python3
 python3-pip
-python3-cryptography
 # VF link state management (ip link set ... vf ...)
 iproute
 # Required for lxml

@@ -1,4 +1,5 @@
 calver==2025.10.20
+cffi==2.1.1
 cython==3.3.2
 flit-core==3.12.0
 flit-core==4.2.0
@@ -11,6 +12,7 @@ pathspec==1.1.1
 pbr==7.1.3
 pluggy==1.7.0
 poetry-core==2.5.0
+pycparser==3.12
 semantic-version==2.10.0
 setuptools-rust==1.14.0
 setuptools-scm==10.3.4

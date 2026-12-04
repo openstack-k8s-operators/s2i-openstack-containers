@@ -15,5 +15,3 @@ libjpeg-turbo
 freetype
 libwebp
 libtiff
-# cryptography from RPM for certifications and CVE handling.
-python3-cryptography

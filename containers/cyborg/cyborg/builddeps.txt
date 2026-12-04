@@ -6,8 +6,6 @@ gcc-c++
 python3-devel
 libffi-devel
 openssl-devel
-# cryptography from RPM for certifications and CVE handling.
-python3-cryptography
 # To build bcrypt from source
 rust
 # To build rpds-py from source

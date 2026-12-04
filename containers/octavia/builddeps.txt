@@ -13,7 +13,6 @@ libxml2-devel
 libxslt-devel
 # Required to build psycopg2 from source
 libpq-devel
-python3-cryptography
 # To build bcrypt from source
 rust
 # To build rpds-py from source (transitive dependency of jsonschema via

@@ -28,7 +28,7 @@ testtools==2.9.2
 tomlkit==0.15.3
 trove-classifiers==2026.9.21.13
 typing-extensions==4.16.0
-uv-build==0.13.12
+uv-build==0.13.13
 vcs-versioning==2.6.0
 wheel==0.48.0
 zipremove==0.10.0

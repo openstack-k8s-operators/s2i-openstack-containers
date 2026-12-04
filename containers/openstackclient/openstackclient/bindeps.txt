@@ -1,6 +1,5 @@
 python3
 python3-pip
-python3-cryptography
 bash-completion
 iputils
 # needed for `ssh` and `ssh-keygen` (e.g. the ci-framework workload scripts

@@ -5,7 +5,6 @@ python3-pip
 gcc
 gcc-c++
 python3-devel
-python3-cryptography
 # Used to upload test images to Glance during test setup
 qemu-img
 # Network diagnostics (ping) used by some tempest tests

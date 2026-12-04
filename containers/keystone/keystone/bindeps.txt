@@ -4,8 +4,6 @@ mod_ssl
 python3-mod_wsgi
 python3
 python3-pip
-# cryptography from RPM for certifications and CVE handling.
-python3-cryptography
 # Federation / identity backends (from TCIB keystone.yaml)
 mod_auth_gssapi
 mod_auth_openidc

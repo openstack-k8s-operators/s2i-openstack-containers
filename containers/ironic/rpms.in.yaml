@@ -86,7 +86,6 @@ packages:
   - psmisc
   - pykickstart
   - python3
-  - python3-cryptography
   - python3-devel
   - python3-mod_wsgi
   - python3-numpy

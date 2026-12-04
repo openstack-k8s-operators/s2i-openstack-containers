@@ -5,8 +5,6 @@ python3-mod_wsgi
 # Shared Watcher API, applier, and decision-engine runtime
 python3
 python3-pip
-# cryptography from RPM for certifications and CVE handling.
-python3-cryptography
 libffi
 libxml2
 libxslt

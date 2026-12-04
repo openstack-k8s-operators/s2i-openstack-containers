@@ -11,6 +11,7 @@ charset-normalizer==3.5.3
 cliff==4.17.0
 cmd2==4.4.3
 cotyledon==2.2.0
+cryptography==50.0.2
 debtcollector==3.2.0
 decorator==5.3.2
 defusedxml==0.7.1
