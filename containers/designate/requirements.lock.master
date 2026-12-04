@@ -12,6 +12,7 @@ click==8.4.2
 cliff==4.16.0
 cmd2==4.2.0
 cotyledon==2.2.0
+cryptography==43.0.3
 debtcollector==3.1.0
 decorator==5.3.1
 dnspython==2.8.0
