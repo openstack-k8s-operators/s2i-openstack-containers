@@ -1,0 +1,92 @@
+name: Update source group
+
+on:
+  workflow_call:
+    inputs:
+      target_branch:
+        description: Repository branch to update
+        required: true
+        type: string
+      group:
+        description: Component group to update
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  STREAM: master
+
+jobs:
+  update-sources:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: update-sources-${{ inputs.target_branch }}-${{ inputs.group }}
+      cancel-in-progress: false
+    env:
+      TARGET_BRANCH: ${{ inputs.target_branch }}
+      PR_BRANCH: ${{ format('auto/update-sources-{0}-{1}', inputs.target_branch, inputs.group) }}
+      UPDATE_LABEL: ${{ inputs.target_branch }}, ${{ inputs.group }}
+      UPDATE_GROUP: ${{ inputs.group }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.target_branch }}
+
+      - uses: ./.github/actions/setup-tox
+
+      - name: Run update-sources
+        shell: bash
+        run: |
+          case "${UPDATE_GROUP}" in
+            compute)
+              tox -e update-sources -- nova placement neutron cinder
+              ;;
+            remainder)
+              projects=$(bash ./build.sh resolve all |
+                awk -F/ '$1 != "" && $1 !~ /^(nova|placement|neutron|cinder)$/ {print $1}' | sort -u)
+              if [[ -z "${projects}" ]]; then
+                echo 'No remainder projects found.' >&2
+                exit 1
+              fi
+              mapfile -t targets <<< "${projects}"
+              tox -e update-sources -- "${targets[@]}"
+              ;;
+            *)
+              echo "Unknown update group: ${UPDATE_GROUP}" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet -- containers/; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update PR
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${PR_BRANCH}"
+          git add containers/
+          git commit -m "Update sources (${UPDATE_LABEL}, $(date +%Y-%m-%d))"
+          git push -f -u origin "${PR_BRANCH}"
+          EXISTING=$(gh pr list --head "${PR_BRANCH}" --base "${TARGET_BRANCH}" --json number --jq '.[0].number // empty')
+          if [[ -z "${EXISTING}" ]]; then
+            BODY="Automated source update (${UPDATE_LABEL})."
+            BODY="${BODY}"$'\n\n'"Changes may include:"
+            BODY="${BODY}"$'\n'"- Updated pinned hashes in \`sources.txt\`"
+            BODY="${BODY}"$'\n'"- Regenerated \`requirements.lock.<stream>\`"
+            BODY="${BODY}"$'\n'"- Regenerated \`upper-constraints.txt.<stream>\`"
+            BODY="${BODY}"$'\n'"- Regenerated \`rpms.in.yaml\`"
+            gh pr create --base "${TARGET_BRANCH}" --title "Update sources (${UPDATE_LABEL})" --body "${BODY}"
+          fi
