@@ -55,7 +55,6 @@ oslo-metrics==0.17.0
 oslo-middleware==8.2.0
 oslo-policy==6.0.1
 oslo-reports==3.9.0
-oslo-rootwrap==7.10.0
 oslo-serialization==5.11.0
 oslo-service==4.8.0
 oslo-upgradecheck==2.8.0
