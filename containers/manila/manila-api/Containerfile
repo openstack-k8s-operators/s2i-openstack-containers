@@ -1,3 +1,4 @@
+# DNM: trigger manila s2i component pipeline
 ARG BASE_IMAGE=localhost/openstack/openstack-base:latest
 
 # --- Build stage: compile wheels from source ---
