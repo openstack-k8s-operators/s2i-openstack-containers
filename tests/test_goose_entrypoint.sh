@@ -34,8 +34,10 @@ run_test() {
   local name="$1"
   _setup_fixture
 
-  local rc=0
-  ( set -e; "${name}" ) || rc=$?
+  # Do not put the subshell in an || condition: that disables errexit inside
+  # test functions and can hide a failed assertion followed by a passing one.
+  ( set -e; "${name}" )
+  local rc=$?
   if [[ ${rc} -eq 0 ]]; then
     echo "  PASS  ${name}"
     ((_PASS++))
@@ -168,6 +170,73 @@ test_archives_persisted_user_config_on_each_start() {
     test "$(cat "${user_config}.backup.1")" = $'extensions:\n  summon:\n    enabled: true'
 }
 
+test_requires_shell_approval_by_default() {
+  assistant_env "${ENTRYPOINT}" keepalive
+  assert "approval mode is the default" \
+    jq -e '.GOOSE_MODE == "approve" and .extensions.developer.enabled == true' \
+      "${TEST_DIR}/managed/config.yaml"
+  assert "shell requires approval" \
+    jq -e '.user.ask_before == ["shell", "developer__shell"] and .user.always_allow == [] and .user.never_allow == []' \
+      "${TEST_DIR}/home/.config/goose/permission.yaml"
+}
+
+test_deployment_can_disable_shell_or_developer() {
+  assistant_env OPENSTACK_GOOSE_SHELL_PERMISSION=never_allow "${ENTRYPOINT}" keepalive
+  assert "shell is denied while Developer stays enabled" \
+    jq -e '.user.never_allow == ["shell", "developer__shell"] and .user.ask_before == []' \
+      "${TEST_DIR}/home/.config/goose/permission.yaml"
+  assert "other Developer tools remain available" \
+    jq -e '.extensions.developer.enabled == true' "${TEST_DIR}/managed/config.yaml"
+
+  assistant_env OPENSTACK_GOOSE_DEVELOPER_ENABLED=false "${ENTRYPOINT}" keepalive
+  assert "deployment can remove the Developer extension" \
+    jq -e '.extensions.developer.enabled == false' "${TEST_DIR}/managed/config.yaml"
+}
+
+test_reconciles_persisted_permissions_without_repeated_backups() {
+  local permissions="${TEST_DIR}/home/.config/goose/permission.yaml"
+  mkdir -p "$(dirname "${permissions}")"
+  printf '%s\n' 'user: {always_allow: [developer__shell], ask_before: [], never_allow: []}' \
+    > "${permissions}"
+  assistant_env "${ENTRYPOINT}" keepalive
+  assert "old permissive decisions are archived" \
+    grep -q 'always_allow: \[developer__shell\]' "${permissions}.backup"
+  assert "old permissions cannot override the deployment" \
+    jq -e '.user.ask_before == ["shell", "developer__shell"] and .user.always_allow == []' "${permissions}"
+  assistant_env "${ENTRYPOINT}" keepalive
+  assert "identical managed permissions do not accumulate backups" \
+    test ! -e "${permissions}.backup.1"
+
+  assistant_env OPENSTACK_GOOSE_SHELL_PERMISSION=never_allow "${ENTRYPOINT}" keepalive
+  assert "a deployment permission change applies with the same home directory" \
+    jq -e '.user.never_allow == ["shell", "developer__shell"]' "${permissions}"
+}
+
+test_rejects_invalid_tool_settings() {
+  local setting
+  for setting in OPENSTACK_GOOSE_SHELL_PERMISSION=always_allow \
+    OPENSTACK_GOOSE_SHELL_PERMISSION= OPENSTACK_GOOSE_DEVELOPER_ENABLED=yes; do
+    if assistant_env "${setting}" "${ENTRYPOINT}" keepalive > "${TEST_DIR}/output" 2>&1; then
+      echo "    entrypoint unexpectedly accepted ${setting}"
+      return 1
+    fi
+    assert "invalid settings have a clear error" grep -q 'must be' "${TEST_DIR}/output"
+    assert "invalid settings never launch Goose" test ! -e "${TEST_DIR}/goose.record"
+  done
+}
+
+test_rejects_symlinked_permissions() {
+  local permissions="${TEST_DIR}/home/.config/goose/permission.yaml"
+  mkdir -p "$(dirname "${permissions}")"
+  printf 'unchanged\n' > "${TEST_DIR}/other-file"
+  ln -s "${TEST_DIR}/other-file" "${permissions}"
+  if assistant_env "${ENTRYPOINT}" keepalive > "${TEST_DIR}/output" 2>&1; then
+    echo "    entrypoint unexpectedly accepted symlinked permissions"
+    return 1
+  fi
+  assert "the symlink target is unchanged" grep -qx unchanged "${TEST_DIR}/other-file"
+}
+
 test_passes_explicit_arguments_to_goose() {
   env \
     "HOME=${TEST_DIR}/home" \
@@ -282,6 +351,11 @@ test_rejects_unsafe_additional_models() {
 echo "OpenStack Goose entrypoint tests"
 run_test test_configures_assistant_and_keeps_alive
 run_test test_archives_persisted_user_config_on_each_start
+run_test test_requires_shell_approval_by_default
+run_test test_deployment_can_disable_shell_or_developer
+run_test test_reconciles_persisted_permissions_without_repeated_backups
+run_test test_rejects_invalid_tool_settings
+run_test test_rejects_symlinked_permissions
 run_test test_passes_explicit_arguments_to_goose
 run_test test_declares_configmap_overlay_after_managed_layer
 run_test test_rejects_incomplete_lightspeed_configuration
