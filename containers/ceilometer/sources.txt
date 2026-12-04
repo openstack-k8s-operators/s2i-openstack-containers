@@ -1,3 +1,3 @@
 # stream  name               repo                                                     branch  pinned-hash  version
-master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
-master ceilometer https://opendev.org/openstack/ceilometer.git master 66e04b29cecd08c10bdf7c9390b8990b7411f229 27.1.0.dev46
+master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 dfd17433f51c9080e8441719b2f28752a660910b -
+master ceilometer https://opendev.org/openstack/ceilometer.git stable/2026.2 707a2b350d68832b58d9fb51a348bd490e7ded03 27.0.1.dev3
