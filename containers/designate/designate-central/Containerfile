@@ -4,9 +4,8 @@
 # and designate-sink.
 # The service to run is selected by the config.json "command" field.
 #
-# designate-worker has its own image (designate-worker) since it alone
-# needs rootwrap, sudo, and the "bind" package to manage the bind9 pool
-# backend via rndc/nsupdate.
+# designate-worker has its own image because it needs RNDC from the "bind"
+# package to manage BIND9 zones.
 
 ARG BASE_IMAGE=localhost/openstack/openstack-base:latest
 
