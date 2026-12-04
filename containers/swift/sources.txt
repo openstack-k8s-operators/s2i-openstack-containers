@@ -1,3 +1,3 @@
-master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 dfd17433f51c9080e8441719b2f28752a660910b -
-master swift https://opendev.org/openstack/swift.git stable/2026.2 a1bdaeba21bdcf64e11c7f93a025f24b33f4890c 2.38.3
+master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
+master swift https://opendev.org/openstack/swift.git master 78dd0b79bc1126601fb30304d9e11d5225bf1901 2.39.0.dev154
 master liberasurecode https://opendev.org/openstack/liberasurecode.git 1.8.0 d971d8554e05db1ad572030a4e249510780dd589 -
