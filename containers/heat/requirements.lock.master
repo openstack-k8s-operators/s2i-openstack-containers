@@ -30,7 +30,7 @@ jsonpointer==3.1.1
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 keystoneauth1==5.17.0
-keystonemiddleware==13.0.1
+keystonemiddleware==13.0.2
 kombu==5.6.2
 lxml==6.1.1
 mako==1.4.1
@@ -45,8 +45,8 @@ openstacksdk==4.20.0
 os-ken==4.2.2
 os-service-types==1.9.0
 os-traits==3.9.0
-osc-lib==4.7.0
-oslo-cache==4.3.0
+osc-lib==4.7.1
+oslo-cache==4.3.1
 oslo-concurrency==7.6.1
 oslo-config==10.7.0
 oslo-context==6.5.0
