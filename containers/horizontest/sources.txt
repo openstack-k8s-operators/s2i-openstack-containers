@@ -1,3 +1,3 @@
 # <stream> <name> <repo-url> <branch-to-follow> <pinned-hash>  version
-master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 dfd17433f51c9080e8441719b2f28752a660910b -
-master horizontest https://opendev.org/openstack/horizon.git stable/2026.2 504dbe4ada8abda8526ba46fffc03001b50ac583 27.0.1.dev13
+master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 628d6fd3eb75fe22314916bf18614eb0bd0626a5 -
+master horizontest https://opendev.org/openstack/horizon.git stable/2026.2 d0b2cf87ece9f21e5a7944b841cd65f85f3c53c2 27.0.1.dev24
