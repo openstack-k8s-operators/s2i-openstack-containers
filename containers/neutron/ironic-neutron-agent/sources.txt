@@ -1,1 +1,1 @@
-master networking-baremetal https://opendev.org/openstack/networking-baremetal.git stable/2026.2 8bbe21fb63d7f8aeaf1bcdd4a8c20a5ff59c1983 8.1.1.dev7
+master networking-baremetal https://opendev.org/openstack/networking-baremetal.git stable/2026.2 9341c458e08913a2e88bb470698ff34e145bbfd0 8.1.1.dev12

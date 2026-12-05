@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 dfd17433f51c9080e8441719b2f28752a660910b -
+master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 628d6fd3eb75fe22314916bf18614eb0bd0626a5 -
 master designate https://opendev.org/openstack/designate.git stable/2026.2 bcc56c97dfc9c29582ea6e1211e6587af46559ee 23.0.1.dev19

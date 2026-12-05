@@ -41,8 +41,8 @@ netaddr==1.3.0
 nvidia-ml-py==13.610.43
 openstacksdk==4.20.0
 os-service-types==1.9.0
-osc-lib==4.7.0
-oslo-cache==4.3.0
+osc-lib==4.7.1
+oslo-cache==4.3.1
 oslo-concurrency==7.6.1
 oslo-config==10.7.0
 oslo-context==6.5.0
