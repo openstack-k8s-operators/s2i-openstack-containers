@@ -227,12 +227,6 @@
         dashboard_enabled: false
         cephfs_enabled: true
         ceph_nfs_enabled: false
-      cifmw_test_operator_tempest_image: >-
-        {{
-          s2i_content_provider_registry_ip ~ ':5001/' ~
-          s2i_ci_content.namespace ~ '/openstack-tempest'
-        }}
-      cifmw_test_operator_tempest_image_tag: "{{ s2i_ci_content.tag }}"
       cifmw_test_operator_tempest_include_list: |
         tempest.api.compute.servers.test_create_server.ServersTestJSON.test_list_servers
         tempest.api.compute.servers.test_server_actions.ServerActionsTestJSON.test_reboot_server_hard
