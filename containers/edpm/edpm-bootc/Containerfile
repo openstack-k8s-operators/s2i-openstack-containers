@@ -21,7 +21,13 @@ RUN DNF_REPO_ARGS="--setopt=reposdir=/tmp/edpm-yum.repos.d" && \
     rm -rf /tmp/bindeps.txt /tmp/edpm-yum.repos.d
 
 # Configure FIPS.
-ARG FIPS=1
+#
+# FIPS is disabled by default: images built with FIPS enabled fail to boot
+# when deployed with the bootc deploy interface, which installs to a single
+# root filesystem with no separate /boot partition (OSPRH-41066,
+# OSPRH-41408). Build with --build-arg FIPS=1 for a FIPS-enabled image to use
+# on pre-provisioned nodes.
+ARG FIPS=0
 RUN if [ "${FIPS}" = "1" ]; then \
       update-crypto-policies --no-reload --set FIPS && \
       mkdir -p /usr/lib/bootc/kargs.d && \
