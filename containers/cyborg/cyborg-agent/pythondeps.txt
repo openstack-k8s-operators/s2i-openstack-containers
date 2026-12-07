@@ -4,5 +4,9 @@ oslo.db[mysql]
 # Caching backend (dogpile extra for oslo.cache)
 oslo.cache[dogpile]
 
+# oslo.service 4.9.0 makes eventlet an optional extra, but cyborg still
+# uses the default eventlet backend.
+eventlet
+
 # Paste/PasteDeploy require pkg_resources, removed in setuptools 82
 setuptools==80.10.2
