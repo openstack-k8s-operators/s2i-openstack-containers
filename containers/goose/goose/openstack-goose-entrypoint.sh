@@ -335,7 +335,6 @@ configure_assistant() {
               computercontroller: {enabled: false, type: "builtin"},
               summarize: {enabled: true, type: "builtin"},
               summon: {enabled: false, type: "builtin"},
-              skills: {enabled: true, type: "builtin"},
               apps: {enabled: false, type: "builtin"},
               analyze: {enabled: false, type: "builtin"},
               todo: {enabled: false, type: "builtin"},
