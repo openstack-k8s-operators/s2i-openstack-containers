@@ -502,6 +502,12 @@ BUILD_FLAGS='--build-arg EDPM_BASE_IMAGE=registry.redhat.io/rhel10/rhel-bootc:la
   ./build.sh build edpm/edpm-bootc
 ```
 
+FIPS is disabled by default in that image (`FIPS=0`) because FIPS-enabled
+images currently fail to boot with the `bootc` deploy interface (OSPRH-41066).
+To build a FIPS-enabled image for pre-provisioned nodes, pass
+`--build-arg FIPS=1`, for example
+`BUILD_FLAGS='--build-arg FIPS=1' ./build.sh build edpm/edpm-bootc`.
+
 ### Building images
 
 ```bash

@@ -24,6 +24,27 @@ BUILD_FLAGS='--build-arg EDPM_BASE_IMAGE=registry.redhat.io/rhel10/rhel-bootc:la
 The Containerfile also accepts the `USER_PACKAGES` (extra RPMs to install),
 `ENABLE_UNITS` (systemd units to enable), and `FIPS` build arguments.
 
+## FIPS
+
+FIPS mode is **disabled by default** (`FIPS=0`). Images built with FIPS
+enabled currently fail to boot when deployed with the `bootc` deploy
+interface, because it installs to a single root filesystem with no separate
+`/boot` partition: bootc injects `boot=UUID=...`, dracut's FIPS integrity
+check treats that as a separate `/boot`, and the boot aborts with `FIPS
+integrity test failed` (OSPRH-41066).
+
+To use FIPS, build a custom image with FIPS enabled and deploy it to
+pre-provisioned nodes instead of using the `bootc` deploy interface:
+
+```bash
+BUILD_FLAGS='--build-arg FIPS=1' ./build.sh build edpm/edpm-bootc
+REGISTRY=quay.io NAMESPACE=myorg ./build.sh push edpm/edpm-bootc
+```
+
+`FIPS=1` sets the `FIPS` crypto policy and installs
+`/usr/lib/bootc/kargs.d/01-fips.toml` with `kargs = ["fips=1"]`, so a system
+installed from that image boots with FIPS enabled.
+
 Package repository configuration is copied from the `BASE_IMAGE` image.
 
 The published image name follows this repository's naming convention:
