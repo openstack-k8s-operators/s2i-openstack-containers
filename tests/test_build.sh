@@ -108,7 +108,7 @@ case "$1" in
         [[ "${parent}" != "containers" ]] && image="${parent}/${image}"
         if [[ "${image}" != "base" ]]; then
           echo "LIVE ${image}"
-          sleep 0.5
+          sleep "${FAKE_BUILD_SLEEP:-0.5}"
         fi
         if [[ -n "${FAIL_IMAGE:-}" ]] && [[ "${image}" == *"${FAIL_IMAGE}" ]]; then
           echo "FAIL ${image}" >&2
@@ -406,6 +406,67 @@ test_parallel_failure_propagates() {
   assert_grep "stopping remaining builds" "${TEST_DIR}/build.log"
 }
 
+# First line number containing a fixed string, or empty when absent.
+_line_of() {
+  grep -nF "$1" "$2" 2>/dev/null | head -1 | cut -d: -f1
+}
+
+test_parallel_build_serializes_heavy_images() {
+  touch "${TEST_DIR}/containers/alpha/one/HEAVY"
+  touch "${TEST_DIR}/containers/beta/two/HEAVY"
+
+  FAKE_BUILD_SLEEP=1 _run build-parallel "alpha/one,beta/two" \
+    >"${TEST_DIR}/build.log" 2>&1 || true
+
+  assert_grep 'Starting heavy build alpha/one' "${TEST_DIR}/build.log"
+  assert_grep 'Deferring heavy build beta/two' "${TEST_DIR}/build.log"
+
+  local live_one done_one live_two done_two
+  live_one="$(_line_of '[alpha/one] LIVE alpha/one' "${TEST_DIR}/build.log")"
+  done_one="$(_line_of '[alpha/one] DONE alpha/one' "${TEST_DIR}/build.log")"
+  live_two="$(_line_of '[beta/two] LIVE beta/two' "${TEST_DIR}/build.log")"
+  done_two="$(_line_of '[beta/two] DONE beta/two' "${TEST_DIR}/build.log")"
+
+  assert "alpha/one started" test -n "${live_one}"
+  assert "alpha/one finished" test -n "${done_one}"
+  assert "beta/two started" test -n "${live_two}"
+  assert "beta/two finished" test -n "${done_two}"
+  assert "heavy builds never overlap" test "${done_one}" -lt "${live_two}"
+}
+
+test_parallel_build_heavy_does_not_block_light() {
+  touch "${TEST_DIR}/containers/alpha/one/HEAVY"
+
+  FAKE_BUILD_SLEEP=1 _run build-parallel "alpha/one,beta/two" \
+    >"${TEST_DIR}/build.log" 2>&1 || true
+
+  local live_one live_two done_one
+  live_one="$(_line_of '[alpha/one] LIVE alpha/one' "${TEST_DIR}/build.log")"
+  live_two="$(_line_of '[beta/two] LIVE beta/two' "${TEST_DIR}/build.log")"
+  done_one="$(_line_of '[alpha/one] DONE alpha/one' "${TEST_DIR}/build.log")"
+
+  assert "heavy build started" test -n "${live_one}"
+  assert "light build started" test -n "${live_two}"
+  assert "light build starts while heavy build runs" test "${live_two}" -lt "${done_one}"
+}
+
+test_parallel_heavy_failure_stops_remaining() {
+  touch "${TEST_DIR}/containers/alpha/one/HEAVY"
+
+  local rc=0
+  (
+    cd "${TEST_DIR}"
+    export PATH="${TEST_DIR}/bin:${PATH}"
+    export STREAM=master REGISTRY=registry.test:5000 NAMESPACE=openstack
+    export TAG=test PARALLEL=2 BUILD_LOGS_DIR="${TEST_DIR}/logs"
+    export FAIL_IMAGE=one
+    ./build.sh build-parallel "alpha/one,beta/two"
+  ) >"${TEST_DIR}/build.log" 2>&1 || rc=$?
+
+  assert "non-zero exit" test "${rc}" -ne 0
+  assert_grep "stopping remaining builds" "${TEST_DIR}/build.log"
+}
+
 # ── Run all tests ────────────────────────────────────────────────────────
 
 echo "=== build tests ==="
@@ -433,6 +494,9 @@ TESTS=(
   test_parallel_build_produces_logs
   test_parallel_build_shows_live_output
   test_parallel_failure_propagates
+  test_parallel_build_serializes_heavy_images
+  test_parallel_build_heavy_does_not_block_light
+  test_parallel_heavy_failure_stops_remaining
 )
 
 for t in "${TESTS[@]}"; do

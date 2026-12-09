@@ -1,0 +1,5 @@
+# Marks this image as memory-heavy for `build.sh build-parallel`.
+#
+# The Rust release build links with `-C lto -C codegen-units=1`, so rustc/LTO
+# can peak at several GB of RSS (it has been OOM-killed on 16GB CI builders).
+# build-parallel never runs two heavy builds at the same time.
