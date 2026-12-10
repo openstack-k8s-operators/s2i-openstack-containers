@@ -107,9 +107,8 @@ RUN chmod 640 /etc/aetos/api-paste.ini /usr/share/aetos/aetos-dist.conf && \
     chown -R root:aetos /etc/aetos /usr/share/aetos
 
 # Apache httpd setup for WSGI
-RUN mkdir -p /var/www/cgi-bin/aetos && \
-    chmod 755 /var/www/cgi-bin/aetos && \
-    cp -a /usr/bin/aetos-api /var/www/cgi-bin/aetos/ && \
+COPY --from=build /src/aetos/aetos/wsgi/api.py /var/www/cgi-bin/aetos/aetos-api
+RUN chmod 755 /var/www/cgi-bin/aetos/aetos-api && \
     sed -i -r 's,^(Listen 80),#\1,' /etc/httpd/conf/httpd.conf && \
     sed -i -r 's,^(Listen 443),#\1,' /etc/httpd/conf.d/ssl.conf && \
     usermod --append --groups apache aetos
