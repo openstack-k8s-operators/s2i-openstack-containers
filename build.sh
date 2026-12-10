@@ -143,6 +143,13 @@
 #   each pinned file into that directory before buildah bud. Format:
 #     <filename> <sha256> <url>
 #   Files are checksum-verified and gitignored; rebuilds reuse a matching copy.
+#
+# Heavy builds:
+#   If containers/<project>/<image>/HEAVY exists, the image is marked as
+#   memory-heavy (e.g. QEMU appliance builds, Rust LTO links). build-parallel
+#   never runs two heavy builds at the same time; ordinary builds keep filling
+#   the remaining PARALLEL slots. The file contents are a free-form comment
+#   explaining why the image is heavy and are not interpreted.
 
 set -euo pipefail
 
@@ -256,6 +263,13 @@ project_name() {
   if [[ "${dir_name}" == */* ]]; then
     echo "${dir_name%%/*}"
   fi
+}
+
+# An image is memory-heavy when its directory carries a HEAVY marker file.
+# build-parallel runs at most one heavy image at a time.
+is_heavy_image() {
+  local dir_name="$1"
+  [[ -f "${CONTAINERS_DIR}/${dir_name}/HEAVY" ]]
 }
 
 # Compute the full image tag (first tag, used for display and base image ref)
@@ -2642,47 +2656,79 @@ case "${ACTION}" in
 
     if [[ ${#_bp_service_imgs[@]} -gt 0 ]]; then
       echo "--- Building ${#_bp_service_imgs[@]} images (max ${PARALLEL} parallel) ---"
-      declare -A _bp_pids=()
+      declare -A _bp_pids=()       # pid -> image
+      declare -A _bp_pid_heavy=()  # pid -> 1 for heavy images
       _bp_fail=0
       _bp_running=0
+      _bp_heavy_running=0
+      _bp_pending=("${_bp_service_imgs[@]}")
+      _bp_deferred=""
 
-      for _bp_img in "${_bp_service_imgs[@]}"; do
-        while [[ ${_bp_running} -ge ${PARALLEL} ]]; do
-          _bp_finished=""
-          if wait -n -p _bp_finished "${!_bp_pids[@]}"; then
-            unset '_bp_pids['"${_bp_finished}"']'
-            ((_bp_running--)) || true
-          else
-            _bp_fail=1
-            [[ -n "${_bp_finished}" ]] && unset '_bp_pids['"${_bp_finished}"']'
-            break 2
-          fi
-        done
-
-        _bp_log="${_bp_logdir}/${_bp_img//\//_}.log"
-        (
-          set -o pipefail
-          build_image "${_bp_img}" 2>&1 |
-            sed -u "s|^|[${_bp_img}] |" |
-            tee "${_bp_log}"
-        ) &
-        _bp_pids[$!]="${_bp_img}"
-        ((_bp_running++)) || true
-      done
-
-      if [[ ${_bp_fail} -eq 0 ]]; then
-        while [[ ${_bp_running} -gt 0 ]]; do
-          _bp_finished=""
-          if wait -n -p _bp_finished "${!_bp_pids[@]}"; then
-            unset '_bp_pids['"${_bp_finished}"']'
-            ((_bp_running--)) || true
-          else
-            _bp_fail=1
-            [[ -n "${_bp_finished}" ]] && unset '_bp_pids['"${_bp_finished}"']'
+      while [[ ${#_bp_pending[@]} -gt 0 || ${_bp_running} -gt 0 ]]; do
+        # Start every eligible pending build while a slot is free. A heavy
+        # build is only eligible when no other heavy build is running.
+        while [[ ${#_bp_pending[@]} -gt 0 && ${_bp_running} -lt ${PARALLEL} ]]; do
+          _bp_next=-1
+          for _bp_i in "${!_bp_pending[@]}"; do
+            if is_heavy_image "${_bp_pending[${_bp_i}]}" && [[ ${_bp_heavy_running} -gt 0 ]]; then
+              continue
+            fi
+            _bp_next=${_bp_i}
             break
+          done
+          [[ ${_bp_next} -lt 0 ]] && break
+
+          _bp_img="${_bp_pending[${_bp_next}]}"
+          unset '_bp_pending['"${_bp_next}"']'
+
+          _bp_heavy=0
+          if is_heavy_image "${_bp_img}"; then
+            _bp_heavy=1
+            _bp_heavy_running=1
+            echo "--- Starting heavy build ${_bp_img} (no other heavy build running) ---"
           fi
+
+          _bp_log="${_bp_logdir}/${_bp_img//\//_}.log"
+          (
+            set -o pipefail
+            build_image "${_bp_img}" 2>&1 |
+              sed -u "s|^|[${_bp_img}] |" |
+              tee "${_bp_log}"
+          ) &
+          _bp_pids[$!]="${_bp_img}"
+          [[ ${_bp_heavy} -eq 1 ]] && _bp_pid_heavy[$!]=1
+          ((_bp_running++)) || true
         done
-      fi
+
+        # Report each deferred heavy build once, for CI log visibility.
+        if [[ ${_bp_heavy_running} -gt 0 ]]; then
+          for _bp_img in "${_bp_pending[@]}"; do
+            if is_heavy_image "${_bp_img}" && [[ "${_bp_deferred}" != *" ${_bp_img} "* ]]; then
+              echo "--- Deferring heavy build ${_bp_img} until the running heavy build finishes ---"
+              _bp_deferred+=" ${_bp_img} "
+            fi
+          done
+        fi
+
+        [[ ${_bp_running} -eq 0 ]] && break
+
+        _bp_finished=""
+        if wait -n -p _bp_finished "${!_bp_pids[@]}"; then
+          if [[ -n "${_bp_pid_heavy[${_bp_finished}]:-}" ]]; then
+            unset '_bp_pid_heavy['"${_bp_finished}"']'
+            _bp_heavy_running=0
+          fi
+          unset '_bp_pids['"${_bp_finished}"']'
+          ((_bp_running--)) || true
+        else
+          _bp_fail=1
+          if [[ -n "${_bp_finished}" ]]; then
+            [[ -n "${_bp_pid_heavy[${_bp_finished}]:-}" ]] && unset '_bp_pid_heavy['"${_bp_finished}"']'
+            unset '_bp_pids['"${_bp_finished}"']'
+          fi
+          break
+        fi
+      done
 
       if [[ ${_bp_fail} -eq 1 ]]; then
         echo "ERROR: A build failed; stopping remaining builds" >&2
@@ -2852,7 +2898,9 @@ case "${ACTION}" in
     echo ""
     echo "Commands:"
     echo "  build              Build one or more images sequentially"
-    echo "  build-parallel     Build images in parallel (max PARALLEL at once)"
+    echo "  build-parallel     Build images in parallel (max PARALLEL at once). Images with a"
+    echo "                     containers/<project>/<image>/HEAVY marker never build at the same"
+    echo "                     time as each other (memory-heavy builds)"
     echo "  push               Push previously built images to the registry"
     echo "  refs               Print full registry references (REGISTRY/NAMESPACE/IMAGE:TAG)"
     echo "                     for the given targets. Useful for CI scripts that need the"
