@@ -1,0 +1,2 @@
+master ironic-python-agent https://opendev.org/openstack/ironic-python-agent.git master 41ca9f8295440f4194db726db7d7b630a0c162ca 13.1.0.dev42
+master ironic-python-agent-builder https://opendev.org/openstack/ironic-python-agent-builder.git master f152b20e22fdf9ce6457c46bde1a5fa4ee94fcaa 7.5.0.dev27
