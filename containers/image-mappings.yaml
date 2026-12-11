@@ -71,9 +71,12 @@ openstack_version:
       - horizonImage
     ironic/ironic-api:
       - ironicAPIImage
+      - ironicNovncImage
     ironic/ironic-conductor:
       - ironicConductorImage
       - ironicPxeImage
+    ironic/ironic-graphical-console:
+      - ironicGraphicalConsoleImage
     keystone/keystone:
       - keystoneAPIImage
     manila/manila-api:
