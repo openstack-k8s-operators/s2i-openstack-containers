@@ -52,6 +52,8 @@ When `LIGHTSPEED_URL` and `LIGHTSPEED_MODEL` are present, the entrypoint:
 - converts every `MCP_SERVER_<name>` environment variable into a Streamable
   HTTP extension;
 - honors the operator-provided `SSL_CERT_FILE`; and
+- defaults to `GOOSE_MODE: approve` and an explicit `ask_before` permission
+  for the Developer shell tool (`shell` and its qualified name `developer__shell`);
 - consumes these optional, image-defined ConfigMap mount paths:
   `/etc/openstack-goose/recipes`, `/etc/openstack-goose/skills`, and
   `/etc/openstack-goose/hints/hints`; and
@@ -242,6 +244,7 @@ What persists depends on storage:
 | State | With `spec.storage.pvcName` | Without a PVC (`emptyDir`) |
 | --- | --- | --- |
 | User `config.yaml` (e.g. extension enablement) | Archived on every container start; backups persist | Archived on every container start; backups disappear when the Pod is replaced |
+| Tool `permission.yaml` | Reconciled on startup; differing old settings are archived | Reconciled on startup; old settings disappear with the Pod |
 | Goose sessions and other `$HOME` state | Persists | Ephemeral |
 | Managed `config.yaml`, providers, recipes, skills, hints | Regenerated from the CR every start | Regenerated from the CR every start |
 
