@@ -491,11 +491,10 @@ Both `update-sources` and `update-lockfiles` will still generate
 skip all lockfile-related steps. Builds for these projects skip source
 cloning and constraints entirely.
 
-The `edpm/edpm-bootc` image is a bootc based OS image. It does not inherit from
-`openstack-base`, but it reuses that image's repository configuration (copied in
-from the `BASE_IMAGE` stage), so no extra repo setup is required. Its
-Containerfile defaults to the CentOS Stream 10 bootc base. Use `BUILD_FLAGS` to
-select another base, for example:
+The `edpm/edpm-bootc` image is a bootc-based OS image built on
+`edpm/edpm-bootc-base`. The build prepares this intermediate image first,
+installing RPMs on CentOS Stream 10 bootc using the `openstack-base` repository
+configuration. Use `BUILD_FLAGS` to select another OS image, for example:
 
 ```bash
 BUILD_FLAGS='--build-arg EDPM_BASE_IMAGE=registry.redhat.io/rhel10/rhel-bootc:latest' \
@@ -800,8 +799,8 @@ Pull-request image builds use Zuul's `github-check` pipeline. The
 irrelevant docs/Markdown/`LICENSE*`/`.github` paths and defaults to
 `s2i_ci_images: all`.
 `build.sh` resolves `all` from every discovered Containerfile under
-`containers/`, so changes to `containers/edpm/edpm-bootc/Containerfile` or its
-RPM dependency list build the bootc image along with
+`containers/`, so changes to either bootc Containerfile or the EDPM RPM
+dependency list build the bootc images along with
 the other maintained targets. GitHub Actions' `build-and-push` workflow is
 separate: it builds and publishes all images on pushes to `main`, not on PRs.
 

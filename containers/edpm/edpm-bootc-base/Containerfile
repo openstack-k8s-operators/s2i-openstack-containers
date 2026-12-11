@@ -1,0 +1,18 @@
+ARG BASE_IMAGE=localhost/openstack/openstack-base:latest
+ARG EDPM_BASE_IMAGE=quay.io/centos-bootc/centos-bootc:stream10
+
+FROM ${BASE_IMAGE} AS repo-setup
+FROM ${EDPM_BASE_IMAGE}
+
+COPY --from=repo-setup /etc/yum.repos.d/ /tmp/edpm-yum.repos.d/
+
+# EDPM host packages (from the EDPM bootstrap and DIB elements).
+ARG USER_PACKAGES=""
+COPY bindeps.txt /tmp/bindeps.txt
+RUN DNF_REPO_ARGS="--setopt=reposdir=/tmp/edpm-yum.repos.d" && \
+    packages=$(grep -v '^#' /tmp/bindeps.txt | grep -v '^$' | tr '\n' ' ') && \
+    dnf -y ${DNF_REPO_ARGS} install ${packages} ${USER_PACKAGES} && \
+    . /etc/os-release && if [ "${ID}" = "rhel" ]; then dnf -y ${DNF_REPO_ARGS} install rhoso-release; fi && \
+    dnf -y remove dracut-config-generic && \
+    dnf clean all && \
+    rm -rf /tmp/bindeps.txt /tmp/edpm-yum.repos.d
