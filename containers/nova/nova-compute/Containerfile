@@ -1,3 +1,4 @@
+# DNM: trigger nova s2i component pipeline
 # OpenStack Nova Compute
 #
 # The dataplane hypervisor agent. Heaviest and most host-coupled image in

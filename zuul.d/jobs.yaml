@@ -147,7 +147,7 @@
 
       Scalar OpenStackVersion fields come from the s2i image map.
       It is possible to extend it with additional mapping,
-      for example for cinder-volume and manila-share.
+      for example for cinder-volume and manila-share. FOO
     required-projects: *s2i_test_base_requiredprojects
     vars: &s2i_test_base_ceph_vars
       <<: *s2i_test_base_vars
