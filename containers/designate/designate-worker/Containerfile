@@ -1,19 +1,15 @@
 # OpenStack Designate Worker
 #
-# This image serves designate-worker. The bind9 pool backend driver needs
-# rootwrap, sudo, and the "bind" package (for rndc/nsupdate) to manage the
-# DNS server, so this image installs them while the other designate-central
-# services (central, mdns, producer, sink) do not.
+# The BIND9 backend driver uses RNDC from the "bind" package to manage DNS
+# zones as the designate user.
 
 ARG BASE_IMAGE=localhost/openstack/openstack-base:latest
 
-# --- Build stage: compile wheels and collect upstream config ---
+# --- Build stage: compile wheels ---
 FROM ${BASE_IMAGE} AS build
 
 ARG SOURCE_VERSION_STREAM=master
 ARG PBR_VERSION_FROM_GIT=false
-
-ARG SERVICE_SRC=/src/designate
 
 # Copy constraints file and all source repos into the build stage
 ARG CONSTRAINTS_FILE=requirements.lock
@@ -79,13 +75,6 @@ RUN for src_dir in /src/*/ /src/overrides/*/; do \
       fi; \
     done > /source-built-packages.txt
 
-# Collect upstream config files (rootwrap.conf ships filters_path entries for
-# both /etc/designate/rootwrap.d and /usr/share/designate/rootwrap; the RPM
-# packaging installs filters to the latter, so we mirror that here)
-RUN mkdir -p /configfiles/etc/designate /configfiles/usr/share/designate/rootwrap && \
-    cp -a ${SERVICE_SRC}/etc/designate/rootwrap.conf /configfiles/etc/designate/ && \
-    cp -a ${SERVICE_SRC}/etc/designate/rootwrap.d/*.filters /configfiles/usr/share/designate/rootwrap/
-
 # --- Runtime stage: install from wheels ---
 FROM ${BASE_IMAGE}
 
@@ -116,21 +105,8 @@ RUN extrapkgs=$(cat /tmp/pythondeps.txt | grep -v '^#' | grep -v '^$' | tr '\n' 
     rm -rf /wheels /tmp/pythondeps.txt
 
 # Create required directories
-RUN mkdir -p /etc/designate /var/log/designate /var/lib/designate /usr/share/designate/rootwrap && \
+RUN mkdir -p /etc/designate /var/log/designate /var/lib/designate && \
     chown -R designate:designate /etc/designate /var/log/designate /var/lib/designate && \
     chmod 750 /var/log/designate
-
-# Install config files — each file listed explicitly
-# From upstream source (via build stage):
-COPY --from=build /configfiles/etc/designate/rootwrap.conf /etc/designate/rootwrap.conf
-COPY --from=build /configfiles/usr/share/designate/rootwrap/ /usr/share/designate/rootwrap/
-# From common config (repo-maintained):
-COPY common/designate-sudoers /etc/sudoers.d/designate-sudoers
-
-# Set config file permissions
-RUN chmod 640 /etc/designate/rootwrap.conf && \
-    chmod 750 /etc/sudoers.d && \
-    chmod 440 /etc/sudoers.d/designate-sudoers && \
-    chown -R designate:designate /etc/designate
 
 USER designate
