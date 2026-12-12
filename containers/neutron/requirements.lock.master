@@ -52,7 +52,7 @@ os-service-types==1.9.0
 os-traits==3.9.0
 os-vif==5.2.2
 osc-lib==4.7.1
-oslo-cache==4.3.0
+oslo-cache==4.3.1
 oslo-concurrency==7.6.1
 oslo-config==10.7.0
 oslo-context==6.5.0
