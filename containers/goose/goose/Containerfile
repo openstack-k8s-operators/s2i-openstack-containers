@@ -50,6 +50,12 @@ RUN pkgs=$(grep -vE '^(#|$)' /tmp/bindeps.txt | tr '\n' ' ') && \
 COPY --from=build /src/goose/target/release/goose /usr/local/bin/goose
 COPY goose/openstack-goose-entrypoint.sh /usr/local/bin/openstack-goose-entrypoint
 
+# oc rsh starts an interactive /bin/sh, which sources the file named by ENV.
+COPY <<'NOTICE' /etc/openstack-goose/interactive.sh
+echo 'Goose defaults to approval mode. Inside Goose, use /mode auto to let tools' >&2
+echo 'run without prompting, or /mode approve to turn approval back on.' >&2
+NOTICE
+
 # Pinned and checksum-verified by artifacts.txt.  Goose can use these clients
 # when working against an OpenShift cluster.
 COPY goose/openshift-client-linux-${TARGETARCH}.tar.gz /tmp/openshift-client.tar.gz
@@ -64,6 +70,7 @@ RUN chmod 0755 /usr/local/bin/openstack-goose-entrypoint && \
     chown -R 1000:0 /home/goose && chmod -R g=u /home/goose
 
 ENV HOME=/home/goose \
+    ENV=/etc/openstack-goose/interactive.sh \
     OPENSTACK_GOOSE_MANAGED_CONFIG=/tmp/openstack-goose/config.yaml \
     GOOSE_ADDITIONAL_CONFIG_FILES=/tmp/openstack-goose/config.yaml:/etc/openstack-goose/config-overlay/config.yaml
 WORKDIR /home/goose

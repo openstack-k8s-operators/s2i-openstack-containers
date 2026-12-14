@@ -115,6 +115,8 @@ test_configures_assistant_and_keeps_alive() {
     test -f "${config}"
   assert "the user configuration is not created by the entrypoint" \
     test ! -e "${user_config}"
+  assert "Goose defaults to approval mode with Lightspeed" \
+    jq -e '.GOOSE_MODE == "approve"' "${config}" >/dev/null
   assert "Goose provider is configured" \
     test "$(jq -r '.GOOSE_PROVIDER' "${config}")" = "lightspeed"
   assert "model survives JSON serialization" \
@@ -170,71 +172,55 @@ test_archives_persisted_user_config_on_each_start() {
     test "$(cat "${user_config}.backup.1")" = $'extensions:\n  summon:\n    enabled: true'
 }
 
-test_requires_shell_approval_by_default() {
+test_archives_linked_user_config() {
+  local config_dir="${TEST_DIR}/home/.config/goose"
+  local target="${TEST_DIR}/shared-config.yaml"
+  mkdir -p "${config_dir}"
+  printf '%s\n' 'GOOSE_MODE: approve' > "${target}"
+  chmod 0644 "${target}"
+  ln -s "${target}" "${config_dir}/config.yaml"
+
   assistant_env "${ENTRYPOINT}" keepalive
-  assert "approval mode is the default" \
-    jq -e '.GOOSE_MODE == "approve" and .extensions.developer.enabled == true' \
-      "${TEST_DIR}/managed/config.yaml"
-  assert "shell requires approval" \
-    jq -e '.user.ask_before == ["shell", "developer__shell"] and .user.always_allow == [] and .user.never_allow == []' \
-      "${TEST_DIR}/home/.config/goose/permission.yaml"
+  assert "the link moves out of the active user configuration" \
+    test ! -L "${config_dir}/config.yaml"
+  assert "the archived link still points to the shared configuration" \
+    test "$(readlink "${config_dir}/config.yaml.backup")" = "${target}"
+  assert "archiving the link preserves the target permissions" \
+    test "$(find "${target}" -perm 0644)" = "${target}"
 }
 
-test_deployment_can_disable_shell_or_developer() {
-  assistant_env OPENSTACK_GOOSE_SHELL_PERMISSION=never_allow "${ENTRYPOINT}" keepalive
-  assert "shell is denied while Developer stays enabled" \
-    jq -e '.user.never_allow == ["shell", "developer__shell"] and .user.ask_before == []' \
-      "${TEST_DIR}/home/.config/goose/permission.yaml"
-  assert "other Developer tools remain available" \
-    jq -e '.extensions.developer.enabled == true' "${TEST_DIR}/managed/config.yaml"
-
-  assistant_env OPENSTACK_GOOSE_DEVELOPER_ENABLED=false "${ENTRYPOINT}" keepalive
-  assert "deployment can remove the Developer extension" \
-    jq -e '.extensions.developer.enabled == false' "${TEST_DIR}/managed/config.yaml"
+test_standalone_defaults_to_approval() {
+  assistant_env env -u LIGHTSPEED_URL -u LIGHTSPEED_MODEL "${ENTRYPOINT}" keepalive
+  assert "standalone Goose gets approval mode without a provider configuration" \
+    jq -e '. == {GOOSE_MODE: "approve"}' "${TEST_DIR}/managed/config.yaml" >/dev/null
 }
 
-test_reconciles_persisted_permissions_without_repeated_backups() {
+test_preserves_saved_tool_permissions() {
   local permissions="${TEST_DIR}/home/.config/goose/permission.yaml"
-  mkdir -p "$(dirname "${permissions}")"
-  printf '%s\n' 'user: {always_allow: [developer__shell], ask_before: [], never_allow: []}' \
-    > "${permissions}"
+  local saved='user: {always_allow: [shell], ask_before: [], never_allow: []}'
   assistant_env "${ENTRYPOINT}" keepalive
-  assert "old permissive decisions are archived" \
-    grep -q 'always_allow: \[developer__shell\]' "${permissions}.backup"
-  assert "old permissions cannot override the deployment" \
-    jq -e '.user.ask_before == ["shell", "developer__shell"] and .user.always_allow == []' "${permissions}"
+  assert "fresh start leaves tool permissions to Goose" test ! -e "${permissions}"
+  printf '%s\n' "${saved}" > "${permissions}"
   assistant_env "${ENTRYPOINT}" keepalive
-  assert "identical managed permissions do not accumulate backups" \
-    test ! -e "${permissions}.backup.1"
-
-  assistant_env OPENSTACK_GOOSE_SHELL_PERMISSION=never_allow "${ENTRYPOINT}" keepalive
-  assert "a deployment permission change applies with the same home directory" \
-    jq -e '.user.never_allow == ["shell", "developer__shell"]' "${permissions}"
+  assert "a restart preserves saved permissions" \
+    test "$(cat "${permissions}")" = "${saved}"
 }
 
-test_rejects_invalid_tool_settings() {
-  local setting
-  for setting in OPENSTACK_GOOSE_SHELL_PERMISSION=always_allow \
-    OPENSTACK_GOOSE_SHELL_PERMISSION= OPENSTACK_GOOSE_DEVELOPER_ENABLED=yes; do
-    if assistant_env "${setting}" "${ENTRYPOINT}" keepalive > "${TEST_DIR}/output" 2>&1; then
-      echo "    entrypoint unexpectedly accepted ${setting}"
-      return 1
-    fi
-    assert "invalid settings have a clear error" grep -q 'must be' "${TEST_DIR}/output"
-    assert "invalid settings never launch Goose" test ! -e "${TEST_DIR}/goose.record"
-  done
-}
-
-test_rejects_symlinked_permissions() {
-  local permissions="${TEST_DIR}/home/.config/goose/permission.yaml"
-  mkdir -p "$(dirname "${permissions}")"
-  printf 'unchanged\n' > "${TEST_DIR}/other-file"
-  ln -s "${TEST_DIR}/other-file" "${permissions}"
-  if assistant_env "${ENTRYPOINT}" keepalive > "${TEST_DIR}/output" 2>&1; then
-    echo "    entrypoint unexpectedly accepted symlinked permissions"
-    return 1
-  fi
-  assert "the symlink target is unchanged" grep -qx unchanged "${TEST_DIR}/other-file"
+test_interactive_shell_notice() {
+  local notice="${TEST_DIR}/interactive.sh"
+  local output
+  awk -v header="COPY <<'NOTICE' /etc/openstack-goose/interactive.sh" '
+    $0 == header { in_notice = 1; next }
+    in_notice && $0 == "NOTICE" { exit }
+    in_notice { print }
+  ' "${CONTAINERFILE}" > "${notice}"
+  assert "interactive sh reads the notice installed in the image" \
+    grep -Fq 'ENV=/etc/openstack-goose/interactive.sh' "${CONTAINERFILE}"
+  output=$(ENV="${notice}" /bin/sh -ic ':' </dev/null 2>&1)
+  assert "interactive sh displays the approval reminder" \
+    grep -Fq '/mode approve' <<< "${output}"
+  output=$(ENV="${notice}" /bin/sh -c 'echo command-output' 2>&1)
+  assert "noninteractive sh emits only command output" test "${output}" = command-output
 }
 
 test_passes_explicit_arguments_to_goose() {
@@ -242,6 +228,7 @@ test_passes_explicit_arguments_to_goose() {
     "HOME=${TEST_DIR}/home" \
     "OPENSTACK_GOOSE_BINARY=${TEST_DIR}/bin/goose" \
     "TEST_GOOSE_RECORD=${TEST_DIR}/goose.record" \
+    "OPENSTACK_GOOSE_MANAGED_CONFIG=${TEST_DIR}/managed/config.yaml" \
     "${ENTRYPOINT}" session --name test-session
 
   assert "entrypoint passes all explicit arguments to Goose" \
@@ -351,11 +338,10 @@ test_rejects_unsafe_additional_models() {
 echo "OpenStack Goose entrypoint tests"
 run_test test_configures_assistant_and_keeps_alive
 run_test test_archives_persisted_user_config_on_each_start
-run_test test_requires_shell_approval_by_default
-run_test test_deployment_can_disable_shell_or_developer
-run_test test_reconciles_persisted_permissions_without_repeated_backups
-run_test test_rejects_invalid_tool_settings
-run_test test_rejects_symlinked_permissions
+run_test test_archives_linked_user_config
+run_test test_standalone_defaults_to_approval
+run_test test_preserves_saved_tool_permissions
+run_test test_interactive_shell_notice
 run_test test_passes_explicit_arguments_to_goose
 run_test test_declares_configmap_overlay_after_managed_layer
 run_test test_rejects_incomplete_lightspeed_configuration
