@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
-master barbican https://opendev.org/openstack/barbican.git master cd1a663024f77c57015934cff3f94ee56191bd6b 23.1.0.dev48
+master upper-constraints https://opendev.org/openstack/requirements.git master b3fc34903af6a6dfe0d5d0c977a1d15df9316d41 -
+master barbican https://opendev.org/openstack/barbican.git master 063e9242fdd6a2bf821196199a70def2de10006e 23.1.0.dev56

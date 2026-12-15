@@ -1,4 +1,4 @@
-master networking-baremetal https://opendev.org/openstack/networking-baremetal.git master 5b63b9fb68a1a89405799ea1d9cfc593d27e799c 8.2.0.dev28
-master networking-generic-switch https://opendev.org/openstack/networking-generic-switch.git master 6d940dc34b2baf986340cc84733550e216d6b706 10.2.1.dev32
-master neutron-fwaas https://opendev.org/openstack/neutron-fwaas.git master 621ebe474485adb98f8fc2a7c8f9c5d55da0dc9e 25.1.0.dev45
-master tap-as-a-service https://opendev.org/openstack/tap-as-a-service.git master 31bcdd8f99f6fb4db6ccf3b3ab7629976ac752b3 18.1.0.dev17
+master networking-baremetal https://opendev.org/openstack/networking-baremetal.git master 077de76df258547fa9c11f9a44a5ff1e182423dd 8.2.0.dev30
+master networking-generic-switch https://opendev.org/openstack/networking-generic-switch.git master 8518a0e5cb4026e175339298df8ecb1ef1d99b72 10.3.1.dev3
+master neutron-fwaas https://opendev.org/openstack/neutron-fwaas.git master e03b3d582697bf8a4346e0aeb313607a66f4c3b2 25.1.0.dev47
+master tap-as-a-service https://opendev.org/openstack/tap-as-a-service.git master 572256b0f57adaee0bc54540da34ab8f8bd14906 18.1.0.dev19

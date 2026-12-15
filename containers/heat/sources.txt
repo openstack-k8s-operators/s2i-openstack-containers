@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master 5f6b132b62b19dd600725c288d5f59986e0170ee -
-master heat https://opendev.org/openstack/heat.git master 7c5609c62691f4af08a697dcf20f6bafc330539a 27.1.0.dev53
+master upper-constraints https://opendev.org/openstack/requirements.git master b3fc34903af6a6dfe0d5d0c977a1d15df9316d41 -
+master heat https://opendev.org/openstack/heat.git master ff9d610a8bd4f4d0ab15a7a1872e72dc2de9193c 27.1.0.dev71

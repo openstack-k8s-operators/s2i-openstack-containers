@@ -3,12 +3,12 @@ certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
 cliff==4.17.0
-cmd2==4.4.3
-cryptography==50.0.2
+cmd2==4.4.5
+cryptography==51.0.1
 debtcollector==3.2.0
 decorator==5.3.2
 dogpile-cache==1.5.0
-idna==3.20
+idna==3.21
 importlib-metadata==10.2.0
 iso8601==2.1.0
 jinja2==3.1.6
@@ -18,7 +18,7 @@ jsonpointer==3.12
 keystoneauth1==5.20.0
 keystonemiddleware==13.0.2
 lazy-importer==0.1.0
-lxml==6.2.0
+lxml==6.2.1
 mako==1.4.3
 markdown-it-py==4.3.0
 markupsafe==3.0.4
@@ -72,7 +72,7 @@ typing-extensions==4.16.0
 uhashring==2.5
 urllib3==2.8.0
 valkey==6.2.0
-wcwidth==0.9.5
+wcwidth==0.9.6
 webob==1.8.11
 wheel==0.48.0
 wrapt==2.5.2
