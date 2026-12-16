@@ -183,7 +183,6 @@ mock===5.2.0
 PyYAML===6.0.4
 beautifulsoup4===4.15.0
 ovs===4.0.0
-cryptography===51.0.1
 httpcore===1.0.9
 URLObject===3.0.0
 psycopg2-binary===2.9.13
