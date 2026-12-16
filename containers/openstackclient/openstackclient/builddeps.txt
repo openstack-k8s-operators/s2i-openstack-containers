@@ -4,6 +4,5 @@ gcc-c++
 python3-devel
 libffi-devel
 openssl-devel
-python3-cryptography
 rust
 cargo

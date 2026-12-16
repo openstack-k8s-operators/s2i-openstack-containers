@@ -5,7 +5,6 @@ gcc-c++
 python3-devel
 libffi-devel
 openssl-devel
-python3-cryptography-43.0.0-4.el10
 # Required to build lxml
 libxml2-devel
 libxslt-devel

@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git stable/2026.2 e1cb952a0da32ac781a7c2aff722e1efa35d4d94 -
-master neutron https://opendev.org/openstack/neutron.git stable/2026.2 dc501ca51f88a977d12e373984647077d0bde5ed 29.0.1.dev73
+master upper-constraints https://opendev.org/openstack/requirements.git master b3fc34903af6a6dfe0d5d0c977a1d15df9316d41 -
+master neutron https://opendev.org/openstack/neutron.git master 2c4bc0566ee93a0dad9b8602a1e0cf6641b5b4e7 30.0.0.0b2.dev76

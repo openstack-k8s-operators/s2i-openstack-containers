@@ -5,3 +5,7 @@ oslo.cache[dogpile]
 
 # Paste/PasteDeploy require pkg_resources, removed in setuptools 82
 setuptools==80.10.2
+
+# cryptography 51.x rejects non-url-safe fernet kek configured by barbican-operator
+# FIXME(ykarel): drop this pin once barbican-operator configures a url-safe kek
+cryptography==50.0.2

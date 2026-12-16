@@ -17,6 +17,16 @@
       - telemetry-operator-s2i-component-jobs
       - test-operator-s2i-component-jobs
       - watcher-operator-s2i-component-jobs
+    vars:
+      # Only jobs running in this repository have the s2i content provider
+      # building the tempest image, so scope this here rather than in the
+      # shared s2i-test-base job used by other operators.
+      cifmw_test_operator_tempest_image: >-
+        {{
+          s2i_content_provider_registry_ip ~ ':5001/' ~
+          s2i_ci_content.namespace ~ '/openstack-tempest'
+        }}
+      cifmw_test_operator_tempest_image_tag: "{{ s2i_ci_content.tag }}"
     github-check:
       jobs:
         - s2i-openstack-containers-molecule:
