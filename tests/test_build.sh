@@ -373,6 +373,31 @@ test_repository_all_target_includes_edpm_bootc() {
 
   assert "EDPM bootc is included in the all-target build" \
     grep -qxF 'edpm/edpm-bootc' <<<"${targets}"
+  assert "EDPM bootc base is included in the all-target build" \
+    grep -qxF 'edpm/edpm-bootc-base' <<<"${targets}"
+}
+
+test_edpm_bootc_builds_its_base_first() {
+  local dir="${TEST_DIR}/containers/edpm"
+  mkdir -p "${dir}/edpm-bootc" "${dir}/edpm-bootc-base"
+  echo "FROM scratch" > "${dir}/edpm-bootc/Containerfile"
+  echo "FROM scratch" > "${dir}/edpm-bootc-base/Containerfile"
+
+  local action base_done host_started
+  for action in build build-parallel; do
+    # Name the base after the host image to cover reordering and deduplication.
+    _run "${action}" edpm/edpm-bootc edpm/edpm-bootc-base >"${TEST_DIR}/build.log" 2>&1
+    assert "Build EDPM bootc base once" test "$(grep -c 'DONE edpm/edpm-bootc-base$' "${TEST_DIR}/build.log")" -eq 1
+    base_done="$(_line_of 'DONE edpm/edpm-bootc-base' "${TEST_DIR}/build.log")"
+    host_started="$(grep -n 'LIVE edpm/edpm-bootc$' "${TEST_DIR}/build.log" | cut -d: -f1)"
+    assert "Build EDPM bootc after the base" test "${base_done}" -lt "${host_started}"
+    assert_grep 'EDPM_BOOTC_BASE_IMAGE=registry.test:5000/openstack/openstack-edpm-bootc-base:test' "${TEST_DIR}/build.log"
+  done
+
+  EDPM_BOOTC_BASE_IMAGE=example.test/bootc-base:selected \
+    _run build edpm/edpm-bootc >"${TEST_DIR}/build.log" 2>&1
+  assert_no_grep 'LIVE edpm/edpm-bootc-base' "${TEST_DIR}/build.log"
+  assert_grep 'EDPM_BOOTC_BASE_IMAGE=example.test/bootc-base:selected' "${TEST_DIR}/build.log"
 }
 
 test_parallel_build_produces_logs() {
@@ -491,6 +516,7 @@ TESTS=(
   test_build_passes_additional_build_flags
   test_build_flags_file_preserves_argument_spaces
   test_repository_all_target_includes_edpm_bootc
+  test_edpm_bootc_builds_its_base_first
   test_parallel_build_produces_logs
   test_parallel_build_shows_live_output
   test_parallel_failure_propagates

@@ -90,6 +90,8 @@
 #   TAG               Image tag(s), comma-separated for multiple (default: latest)
 #   IMAGE_PREFIX      Prefix for image names (default: openstack)
 #   BASE_IMAGE        Base image for the base container (default: registry.access.redhat.com/ubi10/ubi:latest)
+#   EDPM_BOOTC_BASE_IMAGE
+#                     Use an existing EDPM bootc base for the host image.
 #   CONSTRAINTS_FILE  Constraints/lockfile base name (default: requirements.lock)
 #   BUILD_CONSTRAINTS_FILE  Build-requirements lockfile base name (default: buildrequirements.lock)
 #   DEFAULT_STREAM    Default stream (default: master). When update-sources runs
@@ -1224,11 +1226,16 @@ build_image() {
 
   # Pure RPM project: no sources to clone, no constraints needed
   if [[ ! -f "${CONTAINERS_DIR}/${project}/sources.txt" ]]; then
+    local base_args=()
+    if [[ "${dir_name}" == "edpm/edpm-bootc" ]]; then
+      base_args=(--build-arg "EDPM_BOOTC_BASE_IMAGE=${EDPM_BOOTC_BASE_IMAGE:-$(image_tag edpm/edpm-bootc-base)}")
+    fi
     buildah_bud \
       $(image_tag_args "${dir_name}") \
       $(image_label_args) \
       "${BUILD_FLAGS_ARRAY[@]}" \
       --build-arg "BASE_IMAGE=${BASE_IMAGE}" \
+      "${base_args[@]}" \
       -f "${CONTAINERS_DIR}/${dir_name}/Containerfile" \
       "${CONTAINERS_DIR}/${project}/"
     return
@@ -1299,6 +1306,28 @@ build_image() {
     --build-arg "SOURCE_VERSION_STREAM=${STREAM}" \
     -f "${CONTAINERS_DIR}/${dir_name}/Containerfile" \
     "${CONTAINERS_DIR}/${project}/"
+}
+
+# Build the intermediate image once, before any EDPM bootc host image that uses it.
+# An explicit base target still builds locally when the host image uses an override.
+prepare_edpm_bootc_base() {
+  local target
+  local build_base=0
+  for target in "$@"; do
+    case "${target}" in
+      edpm/edpm-bootc-base)
+        build_base=1
+        ;;
+      edpm/edpm-bootc)
+        if [[ -z "${EDPM_BOOTC_BASE_IMAGE:-}" ]]; then
+          build_base=1
+        fi
+        ;;
+    esac
+  done
+  if [[ "${build_base}" == 1 ]]; then
+    build_image edpm/edpm-bootc-base
+  fi
 }
 
 # Check that all tags of an image exist locally
@@ -2282,7 +2311,7 @@ regenerate_locks_for_targets() {
 # openstack-base image. build.sh passes the openstack-base reference to every
 # service image as the ${BASE_IMAGE} build argument, so layered images are the
 # ones whose last FROM line uses it. Only the final stage matters: images like
-# edpm-bootc run an openstack-base stage only for repository setup but ship a
+# edpm-bootc-base run an openstack-base stage only for repository setup but ship a
 # different base image, and standalone images (goose) build from UBI directly.
 # Args: <containerfile>
 containerfile_uses_openstack_base() {
@@ -2614,7 +2643,15 @@ case "${ACTION}" in
     prepare_local_package_cache
     _build_targets=($(resolve_targets "${TARGETS[@]}"))
     preclone_sources_for_targets "${_build_targets[@]}" "${STREAM}"
+    _edpm_bootc_base_prepared=0
     for img in "${_build_targets[@]}"; do
+      if [[ "${img}" == edpm/edpm-bootc || "${img}" == edpm/edpm-bootc-base ]]; then
+        if [[ "${_edpm_bootc_base_prepared}" == 0 ]]; then
+          prepare_edpm_bootc_base "${_build_targets[@]}"
+          _edpm_bootc_base_prepared=1
+        fi
+        [[ "${img}" == edpm/edpm-bootc-base ]] && continue
+      fi
       build_image "${img}"
     done
     ;;
@@ -2647,10 +2684,13 @@ case "${ACTION}" in
         tee "${_bp_logdir}/${_bp_img//\//_}.log"
     done
 
+    prepare_edpm_bootc_base "${_bp_targets[@]}"
+
     # Build service images in parallel (max PARALLEL at a time)
     _bp_service_imgs=()
     for _bp_img in "${_bp_targets[@]}"; do
       [[ -z "$(project_name "${_bp_img}")" ]] && continue
+      [[ "${_bp_img}" == edpm/edpm-bootc-base ]] && continue
       _bp_service_imgs+=("${_bp_img}")
     done
 
@@ -2938,6 +2978,7 @@ case "${ACTION}" in
     echo "  TAG               Image tag(s), comma-separated (default: latest)"
     echo "  IMAGE_PREFIX      Prefix for image names (default: openstack)"
     echo "  BASE_IMAGE        Base image for the base container"
+    echo "  EDPM_BOOTC_BASE_IMAGE  Use an existing EDPM bootc base for the host image"
     echo "  BUILD_FLAGS       Additional whitespace-separated buildah bud options"
     echo "  BUILD_FLAGS_FILE  File with one buildah bud argument per line"
     echo "  CONSTRAINTS_FILE  Constraints/lockfile base name (default: requirements.lock)"

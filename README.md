@@ -94,7 +94,7 @@ Build all images from the maintained `master` source pins:
 STREAM=master tox -e build
 ```
 
-Build only the EDPM bootc host image:
+Build the EDPM bootc host image and its intermediate base:
 
 ```console
 ./build.sh build edpm/edpm-bootc
