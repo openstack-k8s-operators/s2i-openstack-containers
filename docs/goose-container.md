@@ -13,8 +13,8 @@ of the original CentOS Dockerfile:
 
 - Goose CLI is built from source with Rust 1.94.1 directly on UBI 10 minimal.
 - The runtime image contains the Goose binary, its shared-library dependencies,
-  a minimal `vi` text editor, and pinned, checksum-verified `oc` and `kubectl`
-  clients.
+  a minimal `vi` text editor, `git`, and pinned, checksum-verified `oc`,
+  `kubectl`, and `argocd` clients.
 - The image runs as UID 1000 and makes `/home/goose` writable by OpenShift's
   arbitrary UID model through group-zero permissions.
 - The image entrypoint translates the generic OpenStackAssistant environment
@@ -163,7 +163,7 @@ The image consumes the following paths:
 | Content | Mount path | Result |
 | --- | --- | --- |
 | Recipes | `/etc/openstack-goose/recipes` | Copied into `$HOME` and registered as `slash_commands` (command = filename without extension). |
-| Skills | `/etc/openstack-goose/skills` | Installed as `$HOME/.config/goose/skills/<name>/SKILL.md`. |
+| Skills | `/etc/openstack-goose/skills` | `<name>.md` is installed as `$HOME/.config/goose/skills/<name>/SKILL.md`. Supporting files use the key `<name>__<dir>__<file>` and are installed at `<name>/<dir>/<file>` (see below). |
 | Hints | `/etc/openstack-goose/hints/hints` | Installed as `$HOME/.goosehints`. |
 | Config overlay | `/etc/openstack-goose/config-overlay` | Its `config.yaml` key is loaded as a read-only Goose configuration layer above CR-managed settings. A user config created during the pod lifetime can temporarily override it, but is archived on the next container start. |
 
@@ -173,6 +173,13 @@ spec:
     - name: openstackassistant-upgrade-recipes
       mountPath: /etc/openstack-goose/recipes
 ```
+
+ConfigMap keys cannot contain `/`, so a skill's supporting files are encoded in
+the key: every `__` after the skill name is a path separator. For example the
+key `argocd-readonly__references__auth.md` is installed as
+`$HOME/.config/goose/skills/argocd-readonly/references/auth.md`. Empty, `.` and
+`..` path components are rejected. Each delivered skill directory is recreated
+on every start, so files removed from the ConfigMap do not linger.
 
 Because these are managed, they are refreshed from the ConfigMaps on every
 start; edit the ConfigMap (not the copies in `$HOME`) to change them.

@@ -56,6 +56,9 @@ COPY goose/openshift-client-linux-${TARGETARCH}.tar.gz /tmp/openshift-client.tar
 RUN tar -xzf /tmp/openshift-client.tar.gz -C /usr/local/bin oc kubectl && \
     rm -f /tmp/openshift-client.tar.gz
 
+# Argo CD CLI, pinned and checksum-verified by artifacts.txt.
+COPY --chmod=0755 goose/argocd-linux-${TARGETARCH} /usr/local/bin/argocd
+
 # Preserve the working Dockerfile's fixed UID while allowing OpenShift's
 # arbitrary UID (which is normally in GID 0) to write Goose configuration.
 RUN chmod 0755 /usr/local/bin/openstack-goose-entrypoint && \
