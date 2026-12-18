@@ -106,9 +106,8 @@ RUN chmod 640 /etc/aodh/api-paste.ini /usr/share/aodh/aodh-dist.conf && \
     chown -R root:aodh /etc/aodh /usr/share/aodh
 
 # Apache httpd setup for WSGI
-RUN mkdir -p /var/www/cgi-bin/aodh && \
-    chmod 755 /var/www/cgi-bin/aodh && \
-    cp -a /usr/bin/aodh-api /var/www/cgi-bin/aodh/ && \
+COPY --from=build /src/aodh/aodh/wsgi/api.py /var/www/cgi-bin/aodh/aodh-api
+RUN chmod 755 /var/www/cgi-bin/aodh/aodh-api && \
     sed -i -r 's,^(Listen 80),#\1,' /etc/httpd/conf/httpd.conf && \
     sed -i -r 's,^(Listen 443),#\1,' /etc/httpd/conf.d/ssl.conf && \
     usermod --append --groups apache aodh
