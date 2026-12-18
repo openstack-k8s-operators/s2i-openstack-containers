@@ -4,3 +4,5 @@ openshift-client-linux-amd64.tar.gz 76e22160684a4313daec380437abf54a029bddc3249a
 openshift-client-linux-arm64.tar.gz 3bb533a5ca471790adbf1d1edfb103c1db6c6b3651183c30a0a8419b7d448f17 https://mirror.openshift.com/pub/openshift-v4/aarch64/clients/ocp/4.22.9/openshift-client-linux.tar.gz
 rust-1.99.0-linux-amd64.tar.xz 891c6366d7100feda0bca4c03ce63f3c9ac827cbebbc283e7433061d42c6a376 https://static.rust-lang.org/dist/rust-1.99.0-x86_64-unknown-linux-gnu.tar.xz
 rust-1.99.0-linux-arm64.tar.xz 5a30ce742be0835d9b23fc862db5cbbbc71464e1c9b1fca22917e10e4ba32a92 https://static.rust-lang.org/dist/rust-1.99.0-aarch64-unknown-linux-gnu.tar.xz
+argocd-linux-amd64 918edd91b3e2d5444fc0c682336707cf3fd9eca73bb80a95b890a46494ebef7c https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-amd64
+argocd-linux-arm64 805dc42b103d5cd5d065d7740d106c04a0bc1f29b14b3413236068a6107ee7fb https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-arm64

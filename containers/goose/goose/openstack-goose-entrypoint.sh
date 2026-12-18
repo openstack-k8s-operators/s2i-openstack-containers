@@ -108,6 +108,20 @@ install_recipes() {
   done
 }
 
+# install_skills installs the flat files of a ConfigMap mounted at
+# ${CONFIG_ROOT}/skills (ConfigMap keys cannot contain "/") into
+# ${USER_CONFIG_DIR}/skills. Two key forms are accepted:
+#
+#   <name>.<ext>                  -> skills/<name>/SKILL.md
+#   <name>__<dir>__<file>         -> skills/<name>/<dir>/<file>
+#
+# In the second form every "__" after the skill name is a path separator, so a
+# skill's supporting files (for example references/auth.md, projected as
+# "<name>__references__auth.md") keep the layout SKILL.md refers to.
+# "<name>__SKILL.md" is equivalent to "<name>.md".
+#
+# Each delivered skill directory is managed: it is recreated from the ConfigMap
+# on every start so files removed upstream do not linger on the PVC.
 install_skills() {
   source_dir="${CONFIG_ROOT}/skills"
   [ -d "${source_dir}" ] || return 0
@@ -115,24 +129,55 @@ install_skills() {
   destination_dir="${USER_CONFIG_DIR}/skills"
   mkdir -p "${destination_dir}"
   skill_names=""
+  skill_files=""
 
   for skill in "${source_dir}"/*; do
     [ -f "${skill}" ] || continue
     basename="$(basename "${skill}")"
-    name="${basename%.*}"
-    [ -n "${name}" ] || fatal "invalid Goose skill filename: ${basename}"
-    case " ${skill_names} " in
-      *" ${name} "*)
-        fatal "duplicate Goose skill name: ${name}"
+
+    case "${basename}" in
+      *__*)
+        name="${basename%%__*}"
+        relpath="${basename#*__}"
+        ;;
+      *)
+        name="${basename%.*}"
+        relpath="SKILL.md"
         ;;
     esac
-    skill_names="${skill_names} ${name}"
+    [ -n "${name}" ] || fatal "invalid Goose skill filename: ${basename}"
+    case "${name}" in
+      .|..) fatal "invalid Goose skill name in: ${basename}" ;;
+    esac
+
+    # Translate the remaining "__" separators into directories and reject
+    # empty or traversing components.
+    relpath="$(printf '%s' "${relpath}" | sed 's|__|/|g')"
+    case "/${relpath}/" in
+      *//*|*/./*|*/../*) fatal "invalid Goose skill path in: ${basename}" ;;
+    esac
 
     skill_dir="${destination_dir}/${name}"
-    mkdir -p "${skill_dir}"
-    rm -f "${skill_dir}/SKILL.md"
-    cp "${skill}" "${skill_dir}/SKILL.md"
-    chmod 0600 "${skill_dir}/SKILL.md"
+    case " ${skill_names} " in
+      *" ${name} "*) ;;
+      *)
+        skill_names="${skill_names} ${name}"
+        rm -rf "${skill_dir}"
+        mkdir -p "${skill_dir}"
+        ;;
+    esac
+
+    case " ${skill_files} " in
+      *" ${name}/${relpath} "*)
+        fatal "duplicate Goose skill file: ${name}/${relpath}"
+        ;;
+    esac
+    skill_files="${skill_files} ${name}/${relpath}"
+
+    target="${skill_dir}/${relpath}"
+    mkdir -p "$(dirname "${target}")"
+    cp "${skill}" "${target}"
+    chmod 0600 "${target}"
   done
 }
 
