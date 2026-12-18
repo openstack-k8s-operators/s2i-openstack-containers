@@ -6,6 +6,8 @@ e2fsprogs
 xfsprogs
 xorriso
 iscsi-initiator-utils
+# os-brick uses lsscsi to resolve the H:C:T:L of an attached device
+lsscsi
 nfs-utils
 targetcli
 nvme-cli
