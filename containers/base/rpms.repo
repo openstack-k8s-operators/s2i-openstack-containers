@@ -4,7 +4,7 @@ baseurl=https://trunk.rdoproject.org/centos10-master/deps/latest/
 enabled=1
 gpgcheck=0
 module_hotfixes=1
-# These are ceph-common deps that must match the versions Ceph Tentacle
+# These are ceph-common deps that must match the versions Ceph Umbrella
 # was built against; force them to come from epel, not delorean.
 exclude=libunwind,abseil-cpp,re2
 
@@ -17,7 +17,7 @@ module_hotfixes=1
 
 [centos10-storage]
 name=centos10-storage
-baseurl=http://mirror.stream.centos.org/SIGs/10-stream/storage/$basearch/ceph-tentacle/
+baseurl=http://mirror.stream.centos.org/SIGs/10-stream/storage/$basearch/ceph-umbrella/
 enabled=1
 gpgcheck=0
 module_hotfixes=1
@@ -36,7 +36,7 @@ enabled=1
 gpgcheck=0
 module_hotfixes=1
 
-# epel is required for Ceph Tentacle and DLRN mock
+# epel is required for Ceph Umbrella and DLRN mock
 [epel-low-priority]
 name=Extra Packages for Enterprise Linux $releasever - $basearch
 metalink=https://mirrors.fedoraproject.org/metalink?repo=epel-$releasever&arch=$basearch&infra=$infra&content=$contentdir
