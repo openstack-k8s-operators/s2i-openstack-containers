@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master b3fc34903af6a6dfe0d5d0c977a1d15df9316d41 -
-master keystone https://opendev.org/openstack/keystone.git master d8fca96495635c66d849248a3c38b9f889f843ef 30.1.0.dev42
+master upper-constraints https://opendev.org/openstack/requirements.git master 345c8eb22194bb1e67604340a4901f3522e39674 -
+master keystone https://opendev.org/openstack/keystone.git master 077fafc4144c0bee61c057cb5f0a1a335eedf5cc 30.1.0.dev44

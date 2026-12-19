@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/openstack/requirements.git master b3fc34903af6a6dfe0d5d0c977a1d15df9316d41 -
-master glance https://opendev.org/openstack/glance.git master a5e540f5fce9cd58c385941c0c2c67122b146947 33.1.0.dev82
+master upper-constraints https://opendev.org/openstack/requirements.git master 345c8eb22194bb1e67604340a4901f3522e39674 -
+master glance https://opendev.org/openstack/glance.git master 3b720c93f74a1c54d839a8446f44b5da86d4446e 33.1.0.dev87

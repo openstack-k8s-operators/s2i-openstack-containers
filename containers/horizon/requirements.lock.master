@@ -18,7 +18,7 @@ dogpile-cache==1.5.0
 fasteners==0.20
 futurist==3.5.0
 horizon==27.0.0
-idna==3.21
+idna==3.22
 iso8601==2.1.0
 jmespath==1.1.0
 jsonpatch==1.48
@@ -32,7 +32,7 @@ markdown-it-py==4.3.0
 mdurl==0.1.2
 msgpack==1.2.4
 netaddr==1.3.0
-openstacksdk==4.26.0
+openstacksdk==4.27.0
 os-service-types==1.9.0
 osc-lib==4.7.1
 oslo-concurrency==7.7.0
@@ -48,7 +48,7 @@ osprofiler==4.5.0
 packaging==26.4
 pbr==7.1.3
 pillow==13.0.0
-platformdirs==4.14.9
+platformdirs==4.14.10
 prettytable==3.19.0
 prompt-toolkit==3.0.53
 psutil==7.2.2

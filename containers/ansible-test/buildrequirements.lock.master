@@ -15,7 +15,7 @@ pbr==7.1.3
 pluggy==1.7.0
 poetry-core==2.5.0
 pycparser==3.12
-python-sbom==0.6.0
+python-sbom==0.7.0
 semantic-version==2.10.0
 setuptools-rust==1.14.0
 setuptools-scm==10.3.4

@@ -1,10 +1,10 @@
 # <stream> <name> <repo-url> <branch-to-follow> <pinned-hash>  version
-master upper-constraints https://opendev.org/openstack/requirements.git master b3fc34903af6a6dfe0d5d0c977a1d15df9316d41 -
-master horizon https://opendev.org/openstack/horizon.git master b27f441a065ec0630caf0e41b7fd40d8066fa693 27.1.0.dev118
+master upper-constraints https://opendev.org/openstack/requirements.git master 345c8eb22194bb1e67604340a4901f3522e39674 -
+master horizon https://opendev.org/openstack/horizon.git master e3b24e893a8c7bebe1344af21d9e235a9711a87d 27.1.0.dev122
 master heat-dashboard https://opendev.org/openstack/heat-dashboard.git master 69da7392d3d8fbcb27fe53a855077602dd8fc5d2 16.1.0.dev18
 master ironic-ui https://opendev.org/openstack/ironic-ui.git master 8ccc929f43ace7d472760bdb263775b118a3c626 6.10.0.dev5
 master manila-ui https://opendev.org/openstack/manila-ui.git master 8e33c5f153d64efef1104823d8daa5ee135eb90d 16.1.0.dev4
 master octavia-dashboard https://opendev.org/openstack/octavia-dashboard.git master cd679708cbcb4f0eee9116cb347eba24654fb5a2 18.1.0.dev12
 master designate-dashboard https://opendev.org/openstack/designate-dashboard.git master d72e92cf051d50ca85c26be183bdba1967c1eb7b 23.1.0.dev15
 master watcher-dashboard https://opendev.org/openstack/watcher-dashboard.git master 3648c8eb929f72ed52416229c475fba33a6588a1 16.1.0.dev8
-master cloudkitty-dashboard https://opendev.org/openstack/cloudkitty-dashboard.git master c1f604405420a636c47e9d0ecfd54a54b3d3a363 23.1.0.dev18
+master cloudkitty-dashboard https://opendev.org/openstack/cloudkitty-dashboard.git master 9aec4c7fb21bdf93abaaddf8330e2331c809d3e6 23.1.0.dev20
