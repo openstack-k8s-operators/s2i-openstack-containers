@@ -1,3 +1,3 @@
 # <stream> <name> <repo-url> <branch-to-follow> <pinned-hash>  version
-master upper-constraints https://opendev.org/openstack/requirements.git master b3fc34903af6a6dfe0d5d0c977a1d15df9316d41 -
-master octavia https://opendev.org/openstack/octavia.git master 35f61a7c1eac2610f4cd50fdf6e3e87dbd9bb85a 19.1.0.dev94
+master upper-constraints https://opendev.org/openstack/requirements.git master 345c8eb22194bb1e67604340a4901f3522e39674 -
+master octavia https://opendev.org/openstack/octavia.git master 3a4942cab2dcfb33753e8ae148825bcd5d768e3c 19.1.0.dev98
