@@ -1,2 +1,6 @@
 # stream  name   repo                                  branch  pinned-hash                               version
-master goose https://github.com/aaif-goose/goose.git main c9605c738564da7cdf2c4409a01faefa4587a08c -
+# goose follows its pinned hash (not upstream main) because the downstream
+# FIPS patches in the goose-patches source are written against it; bump the
+# goose and goose-patches pins together (see docs/goose-container.md).
+master goose https://github.com/aaif-goose/goose.git 360f14ee4502bc815f57a632632dd516c983e816 360f14ee4502bc815f57a632632dd516c983e816 -
+master goose-patches https://github.com/openstack-k8s-operators/goose-patches.git main 53bd28d0a1dcf80ff524fa886ca4d2747c84d4bc -

@@ -1163,7 +1163,7 @@ prefetch_cargo() {
     return 1
   fi
 
-  local dir_name project source_dir cache_dir
+  local dir_name project source_dir cache_dir patches_dir
   for dir_name in "${targets[@]}"; do
     project="$(project_name "${dir_name}")"
     if [[ -z "${project}" ]]; then
@@ -1181,8 +1181,31 @@ prefetch_cargo() {
     fi
 
     mkdir -p "${cache_dir}"
+    # Custom goose patches live in a sibling goose-patches source (see
+    # containers/goose/sources.txt); its scripts are the same ones the
+    # Containerfile runs, so the prefetched cache matches the container build.
+    patches_dir="${CONTAINERS_DIR}/${project}/src/${project}-patches"
+    if [[ -f "${patches_dir}/apply-source-patches.sh" ]]; then
+      "${patches_dir}/apply-source-patches.sh" "${source_dir}"
+    fi
+
     echo "--- Fetching locked Cargo dependencies for ${dir_name} into ${cache_dir} ---"
     CARGO_HOME="${cache_dir}" cargo fetch --locked --manifest-path "${source_dir}/Cargo.toml"
+
+    # cargo-auditable is installed into the same cache so hermetic
+    # (CARGO_NET_OFFLINE=true) builds can embed the dependency manifest
+    # without network access. Delete the cache to upgrade it.
+    if [[ ! -x "${cache_dir}/bin/cargo-auditable" ]]; then
+      echo "--- Installing cargo-auditable into ${cache_dir} ---"
+      CARGO_HOME="${cache_dir}" cargo install --locked cargo-auditable
+    fi
+
+    # Apply crate patches to the prefetched registry sources (offline builds
+    # need the patched crate content in the mounted cache).
+    if [[ -f "${patches_dir}/apply-crate-patches.sh" ]]; then
+      echo "--- Applying crate patches to ${cache_dir} ---"
+      "${patches_dir}/apply-crate-patches.sh" "${cache_dir}"
+    fi
   done
 }
 # Build a single image

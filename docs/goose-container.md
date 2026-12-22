@@ -11,7 +11,13 @@ or lockfiles.
 The image follows the project conventions while preserving the important parts
 of the original CentOS Dockerfile:
 
-- Goose CLI is built from source with Rust 1.94.1 directly on UBI 10 minimal.
+- Goose CLI is built from source with Rust 1.99.0 directly on UBI 10 minimal,
+  using the system OpenSSL for TLS (the `native-tls` feature instead of
+  Goose's default rustls stack, which statically bundles the aws-lc crypto
+  provider that check-payload rejects). The binary embeds its Cargo.lock
+  through cargo-auditable so `check-payload` can verify the crate list.
+  Downstream FIPS patches (see below) ensure every TLS connection uses the
+  system FIPS provider.
 - The runtime image contains the Goose binary, its shared-library dependencies,
   a minimal `vi` text editor, and pinned, checksum-verified `oc` and `kubectl`
   clients.
@@ -298,9 +304,17 @@ STREAM=master ./build.sh prefetch-cargo goose/goose
 ```
 
 The command uses the pinned Goose source and its `Cargo.lock`, storing registry
-crates and Git dependencies in `.tmp/cargo-home/goose/goose/`. A normal build
-mounts and reuses this cache while still being allowed to download a missing
-input.
+crates and Git dependencies in `.tmp/cargo-home/goose/goose/`. It also installs
+`cargo-auditable` into the same cache and applies the downstream patch kit so
+the Containerfile's hermetic `CARGO_NET_OFFLINE=true` build stays
+self-contained. The Containerfile builds with `cargo auditable build` so the
+shipped binary carries its dependency manifest (the `.dep-v0` section). A
+normal build mounts and reuses this cache while still being allowed to
+download a missing input. The [goose-patches](#downstream-patches-and-fips-compliance)
+source provides `apply-source-patches.sh` (runs on the cloned Goose checkout
+before `cargo fetch`) and `apply-crate-patches.sh` (runs on the extracted
+registry sources after fetch); `build.sh` and the Containerfile run the same
+scripts.
 Require a fully cached Cargo build with:
 
 ```console
@@ -308,8 +322,29 @@ CARGO_NET_OFFLINE=true STREAM=master ./build.sh build goose/goose
 ```
 
 `.tmp/` is already ignored by Git. Remove `.tmp/cargo-home/` to discard every
-Cargo cache, or refresh this cache whenever the Goose source pin or `Cargo.lock`
+Cargo cache (including the installed cargo-auditable), or refresh this cache
+whenever the Goose or goose-patches source pin, `Cargo.lock`, or any patch in
+the [goose-patches](#downstream-patches-and-fips-compliance) repository
 changes.
+
+## Downstream patches and FIPS compliance
+
+The image must be FIPS compatible: every TLS connection must go through the
+system OpenSSL FIPS provider (`openssl-libs` on UBI 10), not a statically
+bundled crypto library. Upstream Goose defaults to `rustls` with the `aws-lc`
+(BoringSSL) provider, so the build applies downstream FIPS patches on top of
+the pinned source.
+
+The patches, the vendored crate replacements they wire in, the crate patches
+applied to registry sources, and the build's cargo feature list live in
+[goose-patches](https://github.com/openstack-k8s-operators/goose-patches),
+pinned as the `goose-patches` source in `containers/goose/sources.txt` and
+cloned next to the Goose checkout. Its README documents every carried and
+deliberately-not-carried patch, the remaining check-payload findings, and how
+to bump the pins: the `goose` entry follows its pinned commit (never upstream
+`main`) because the patches are written against it, so moving to a new Goose
+commit means fixing the patches in goose-patches and updating both pins in a
+single PR.
 
 ## Test locally
 
@@ -324,6 +359,18 @@ Confirm that the image's default process remains running:
 
 ```console
 podman run --rm localhost/openstack/openstack-goose:master-latest
+```
+
+Confirm the shipped binary carries its auditable dependency manifest and no
+bundled crypto (see the
+[goose-patches README](https://github.com/openstack-k8s-operators/goose-patches)
+for the expected findings):
+
+```console
+# .dep-v0 manifest survives strip; expect no aws-lc/rustls output
+podman run --rm --entrypoint bash \
+  localhost/openstack/openstack-goose:master-latest \
+  -c 'strings /usr/local/bin/goose | grep -c "aws-lc" || true'
 ```
 
 Run an interactive session against a working tree:
