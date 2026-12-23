@@ -12,5 +12,5 @@ iscsi-initiator-utils
 nfs-utils
 # Ceph RBD support
 ceph-common
-python3-rados
-python3-rbd
+python3.12-rados
+python3.12-rbd
