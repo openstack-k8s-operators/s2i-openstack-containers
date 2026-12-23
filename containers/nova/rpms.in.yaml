@@ -29,6 +29,7 @@ packages:
   - libxml2-devel
   - libxslt
   - libxslt-devel
+  - lsscsi
   - mod_ssl
   - nfs-utils
   - nvme-cli
