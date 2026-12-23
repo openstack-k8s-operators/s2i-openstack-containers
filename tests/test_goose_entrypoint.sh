@@ -72,6 +72,9 @@ _setup_fixture() {
     '---' > "${TEST_DIR}/projected/test-skill.md"
   ln -s "${TEST_DIR}/projected/test-skill.md" \
     "${TEST_DIR}/config/skills/test-skill.md"
+  printf 'Reference body\n' > "${TEST_DIR}/projected/ref.md"
+  ln -s "${TEST_DIR}/projected/ref.md" \
+    "${TEST_DIR}/config/skills/test-skill__references__auth.md"
   printf 'OpenStack test hints\n' > "${TEST_DIR}/config/hints/hints"
 
   cat > "${TEST_DIR}/bin/sleep" <<'EOF'
@@ -141,6 +144,9 @@ test_configures_assistant_and_keeps_alive() {
     test "$(jq -r '.slash_commands[0].command' "${config}")" = "check"
   assert "skill was installed" \
     test -f "${TEST_DIR}/home/.config/goose/skills/test-skill/SKILL.md"
+  assert "skill reference file was installed under references/" \
+    grep -qxF "Reference body" \
+    "${TEST_DIR}/home/.config/goose/skills/test-skill/references/auth.md"
   assert "hints were installed" \
     grep -qxF "OpenStack test hints" "${TEST_DIR}/home/.goosehints"
 }
