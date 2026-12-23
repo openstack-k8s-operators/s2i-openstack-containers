@@ -19,7 +19,7 @@ RUN mkdir /tmp/rust && \
     tar -xJf /tmp/rust.tar.xz -C /tmp/rust --strip-components=1 && \
     /tmp/rust/install.sh --prefix=/opt/rust --disable-ldconfig && \
     rm -rf /tmp/rust /tmp/rust.tar.xz
-ENV PATH=/opt/rust/bin:${PATH} \
+ENV PATH=/opt/rust/bin:/cargo/bin:${PATH} \
     CARGO_HOME=/cargo
 RUN mkdir -p "${CARGO_HOME}"
 ARG CARGO_NET_OFFLINE=false
@@ -30,8 +30,30 @@ ENV CARGO_NET_OFFLINE=${CARGO_NET_OFFLINE} \
     CARGO_PROFILE_RELEASE_OPT_LEVEL=z \
     CARGO_PROFILE_RELEASE_STRIP=true
 
+# The goose-patches source (cloned into src/goose-patches next to the goose
+# checkout) carries the downstream FIPS patches, the vendored crate
+# replacements, and the build feature list; its README documents why each
+# patch exists. Patches are applied inside the build so Konflux (offline, with
+# prefetched cargo cache) and standalone builds get the same sources.
 WORKDIR /src/goose
-RUN cargo build --locked --release --package goose-cli
+# cargo-auditable embeds the Cargo.lock into the binary (.dep-v0 section,
+# survives strip) so check-payload can verify the crate list; prefetch-cargo
+# installs it into the mounted cache, and outside build.sh it is installed
+# from the network.
+# Using `-Z sbom`, otherwise cargo-auditable records (cargo metadata) lists
+# crates that are never linked (aws-lc, rustls via goose-roaming/iroh)
+# triggering false errors on check-payload. Cargo's SBOM precursor records
+# the real build graph instead.
+# TODO: the override unlocks the unstable -Z flag on stable cargo only
+# (not rustc); drop it once -Z sbom is stabilized.
+RUN /src/goose-patches/apply-source-patches.sh /src/goose && \
+    if ! command -v cargo-auditable >/dev/null 2>&1; then cargo install --locked cargo-auditable; fi && \
+    cargo fetch --locked --manifest-path Cargo.toml || true && \
+    /src/goose-patches/apply-crate-patches.sh "${CARGO_HOME}" && \
+    __CARGO_TEST_CHANNEL_OVERRIDE_DO_NOT_USE_THIS=nightly CARGO_BUILD_SBOM=true \
+    cargo auditable build -Z sbom --locked --release --package goose-cli \
+      --no-default-features \
+      --features "$(cat /src/goose-patches/features.txt)"
 
 FROM ${UBI_BASE_IMAGE}
 
@@ -51,10 +73,11 @@ COPY --from=build /src/goose/target/release/goose /usr/local/bin/goose
 COPY goose/openstack-goose-entrypoint.sh /usr/local/bin/openstack-goose-entrypoint
 
 # Pinned and checksum-verified by artifacts.txt.  Goose can use these clients
-# when working against an OpenShift cluster.
-COPY goose/openshift-client-linux-${TARGETARCH}.tar.gz /tmp/openshift-client.tar.gz
-RUN tar -xzf /tmp/openshift-client.tar.gz -C /usr/local/bin oc kubectl && \
-    rm -f /tmp/openshift-client.tar.gz
+# when working against an OpenShift cluster. The tarball is bind-mounted from
+# the build context instead of COPYed so it never lands in an image layer;
+# tar extracts both entries, kubectl is a hardlink to oc within one layer.
+RUN --mount=type=bind,source=goose/openshift-client-linux-${TARGETARCH}.tar.gz,target=/tmp/openshift-client.tar.gz \
+    tar -xzf /tmp/openshift-client.tar.gz -C /usr/local/bin oc kubectl
 
 # Preserve the working Dockerfile's fixed UID while allowing OpenShift's
 # arbitrary UID (which is normally in GID 0) to write Goose configuration.
