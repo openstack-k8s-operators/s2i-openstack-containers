@@ -27,12 +27,14 @@ packages:
   - git
   - git-core
   - glibc-langpack-en
+  - golang
   - grub2-efi
   - hostname
   - httpd
   - ipmitool
   - iproute
   - ipxe-bootimgs-x86
+  - krb5-devel
   - libX11
   - libX11-devel
   - libXau
