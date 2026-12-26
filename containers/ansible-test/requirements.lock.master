@@ -14,7 +14,7 @@ jsonpatch==1.33
 jsonpointer==3.1.1
 keystoneauth1==5.17.0
 markupsafe==3.0.3
-openstacksdk==4.20.0
+openstacksdk==4.20.1
 os-service-types==1.9.0
 packaging==26.3
 pbr==7.0.3
