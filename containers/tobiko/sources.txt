@@ -1,2 +1,2 @@
-master upper-constraints https://opendev.org/x/tobiko.git master 551bf012e364fc6724961632f0013c70cae2a1ec -
-master tobiko https://opendev.org/x/tobiko.git master 551bf012e364fc6724961632f0013c70cae2a1ec 0.8.35
+master upper-constraints https://opendev.org/x/tobiko.git master 2728bd67ef723d454ac81166a070e3be55889612 -
+master tobiko https://opendev.org/x/tobiko.git master 2728bd67ef723d454ac81166a070e3be55889612 0.8.36

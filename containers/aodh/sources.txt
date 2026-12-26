@@ -1,3 +1,3 @@
 # stream  name               repo                                                     branch  pinned-hash  version
-master upper-constraints https://opendev.org/openstack/requirements.git master b41d4ffc30c691364dc827d616cb690db0e55cd1 -
-master aodh https://opendev.org/openstack/aodh.git master 664ab44cd9bb0c247e2f112e5400002a4cd5bb4d 23.1.0.dev46
+master upper-constraints https://opendev.org/openstack/requirements.git master 345c8eb22194bb1e67604340a4901f3522e39674 -
+master aodh https://opendev.org/openstack/aodh.git master 19a312012aeaa960c6bb8901ea05f2493704294c 23.1.0.dev57

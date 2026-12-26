@@ -1,2 +1,2 @@
 # stream  name   repo                                  branch  pinned-hash                               version
-master goose https://github.com/aaif-goose/goose.git main c9605c738564da7cdf2c4409a01faefa4587a08c -
+master goose https://github.com/aaif-goose/goose.git main 250d77def390b48065d22aa8841e1404361b69d8 -

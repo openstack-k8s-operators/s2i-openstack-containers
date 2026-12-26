@@ -1,3 +1,3 @@
 # stream  name               repo                                                     branch  pinned-hash  version
-master upper-constraints https://opendev.org/openstack/requirements.git master b41d4ffc30c691364dc827d616cb690db0e55cd1 -
-master cloudkitty https://opendev.org/openstack/cloudkitty.git master 198d32854a075c4c141d327f3b90209293b4db5d 25.1.0.dev34
+master upper-constraints https://opendev.org/openstack/requirements.git master 345c8eb22194bb1e67604340a4901f3522e39674 -
+master cloudkitty https://opendev.org/openstack/cloudkitty.git master 652da88160b9b3b2f21a907a0a2e005e364e6a20 25.1.0.dev52
